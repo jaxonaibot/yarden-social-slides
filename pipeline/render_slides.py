@@ -123,7 +123,7 @@ def clean_cta_body(b):
     return re.sub(r"\s{2,}", " ", b).strip()
 
 def slide_cta(s, i, n):
-    img = photo_tag(s.get("photo"), "photo short")
+    img = photo_tag(s.get("photo"), "photo short", s.get("focus"))
     heading = s.get("heading", "Come Learn With Us <hl>In Person</hl>")
     body = clean_cta_body(s.get("body", "A <b>free</b>, in-person gardening class with Jason, every two weeks at Makerfarm in Alameda. "
                          "Bring your questions about your own yard, balcony or raised bed."))
