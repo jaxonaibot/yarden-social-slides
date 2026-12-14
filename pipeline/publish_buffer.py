@@ -2,8 +2,14 @@
 """Publish a rendered Yarden slideshow to TikTok, Facebook and Instagram through Buffer's GraphQL API.
 
 Usage:
-  python3 publish_buffer.py spec.json urls.json [--dry-run] [--mode shareNow|addToQueue] [--only tiktok,instagram]
+  python3 publish_buffer.py spec.json urls.json [--dry-run] [--mode shareNow|addToQueue|customScheduled] [--due-at ISO8601]
+                            [--draft] [--only tiktok,instagram]
   python3 publish_buffer.py --check            # verify token + list channels, no posting
+
+  --draft          create the posts as Buffer DRAFTS (saveToDraft). Nothing publishes until Isaac approves each one
+                   in Buffer. Combine with --mode customScheduled --due-at <ISO8601 UTC> so an approved draft keeps
+                   that time; an unapproved draft never goes out.
+  --due-at         ISO 8601 UTC time, e.g. 2026-12-15T20:00:00.000Z. Implies --mode customScheduled.
 
 spec.json  : the slideshow spec (needs "caption": {instagram, facebook, tiktok} and slides[0].text as the hook)
 urls.json  : {"urls": [...9:16 JPEG URLs...], "feedUrls": [...4:5 JPEG URLs...]} — public image URLs in slide order.
@@ -81,7 +87,15 @@ def derive_feed_urls(urls):
         out.append(f)
     return out
 
-def build_input(service, channel_id, spec, urls, mode):
+DELETE = """
+mutation Delete($input: DeletePostInput!) {
+  deletePost(input: $input) {
+    ... on DeletePostSuccess { id }
+    ... on MutationError { message }
+  }
+}"""
+
+def build_input(service, channel_id, spec, urls, mode, due_at=None, draft=False):
     cap = spec["caption"]
     text = cap.get(service) or cap.get("instagram")
     hook = re.sub(r"<[^>]+>", "", spec["slides"][0]["text"])
@@ -89,6 +103,10 @@ def build_input(service, channel_id, spec, urls, mode):
         raise RuntimeError("TikTok photo posts reject PNG — slides must be JPEG")
     assets = [{"image": {"url": u, "metadata": {"altText": f"Slide {i+1} of a Yarden gardening tip"}}} for i, u in enumerate(urls)]
     inp = {"text": text, "channelId": channel_id, "schedulingType": "automatic", "mode": mode, "assets": assets}
+    if due_at:
+        inp["dueAt"] = due_at
+    if draft:
+        inp["saveToDraft"] = True
     if service == "instagram":
         inp["metadata"] = {"instagram": {"type": "post", "shouldShareToFeed": True}}
     elif service == "facebook":
@@ -105,13 +123,32 @@ def main(argv):
     only = None
     if "--only" in argv:
         only = [x.strip().lower() for x in argv[argv.index("--only") + 1].split(",") if x.strip()]
+    due_at = None
+    if "--due-at" in argv:
+        due_at = argv[argv.index("--due-at") + 1]
+        if not re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$", due_at):
+            print(json.dumps({"ok": False, "error": "--due-at must be ISO 8601 UTC like 2026-12-15T20:00:00.000Z"})); return 2
+        mode = "customScheduled"
+    draft = "--draft" in argv
     token = os.environ.get("BUFFER_ACCESS_TOKEN")
+    if "--delete" in argv:   # python3 publish_buffer.py --delete <postId> [<postId> ...]   (cleanup of test drafts)
+        if not token:
+            print(json.dumps({"ok": False, "error": "BUFFER_ACCESS_TOKEN not set"})); return 2
+        ids = argv[argv.index("--delete") + 1:]
+        out = {}
+        for pid in ids:
+            try:
+                out[pid] = gql(token, DELETE, {"input": {"id": pid}})["deletePost"]
+            except Exception as e:
+                out[pid] = {"error": str(e)}
+        print(json.dumps({"ok": all("id" in (v or {}) for v in out.values()), "deleted": out}, indent=2)); return 0
     if "--check" in argv:
         if not token:
             print(json.dumps({"ok": False, "error": "BUFFER_ACCESS_TOKEN not set"})); return 2
         ch = channels(token)
         print(json.dumps({"ok": True, "channels": ch, "picked": {k: (v or {}).get("id") for k, v in pick_channels(ch).items()}}, indent=2)); return 0
-    args = [a for a in argv if not a.startswith("--") and a not in (mode,) and (only is None or a != argv[argv.index("--only") + 1])]
+    skip = {mode, due_at} | ({argv[argv.index("--only") + 1]} if only is not None else set())
+    args = [a for a in argv if not a.startswith("--") and a not in skip]
     services = [s for s in SERVICES if only is None or s in only]
     spec = json.load(open(args[0])); url_doc = json.load(open(args[1]))
     urls = url_doc["urls"]; feed_urls = url_doc.get("feedUrls")
@@ -125,7 +162,7 @@ def main(argv):
     results = {}
     if dry:
         for s in services:
-            results[s] = {"dryRun": True, "input": build_input(s, "<channel>", spec, urls_for(s), mode)}
+            results[s] = {"dryRun": True, "input": build_input(s, "<channel>", spec, urls_for(s), mode, due_at, draft)}
         print(json.dumps({"ok": True, "dryRun": True, "warning": warning, "results": results}, indent=2)); return 0
     if not token:
         print(json.dumps({"ok": False, "error": "BUFFER_ACCESS_TOKEN not set"})); return 2
@@ -136,9 +173,9 @@ def main(argv):
         if not c:
             results[s] = {"ok": False, "error": f"no unique {s} channel connected in Buffer (set BUFFER_{s.upper()}_CHANNEL_ID if several)"}; ok = False; continue
         try:
-            res = gql(token, CREATE, {"input": build_input(s, c["id"], spec, urls_for(s), mode)})["createPost"]
+            res = gql(token, CREATE, {"input": build_input(s, c["id"], spec, urls_for(s), mode, due_at, draft)})["createPost"]
             if res.get("post"):
-                results[s] = {"ok": True, "postId": res["post"]["id"], "dueAt": res["post"].get("dueAt"), "status": res["post"].get("status"), "channel": c["name"]}
+                results[s] = {"ok": True, "postId": res["post"]["id"], "dueAt": res["post"].get("dueAt"), "status": res["post"].get("status"), "channel": c["name"], "draft": draft}
             else:
                 results[s] = {"ok": False, "error": res.get("message", "unknown MutationError"), "channel": c["name"]}; ok = False
         except Exception as e:

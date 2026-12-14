@@ -42,7 +42,8 @@ Voice: warm, encouraging, down-to-earth, practical — a knowledgeable neighbor,
 ## Accuracy guardrails
 - No made-up statistics, testimonials, student quotes, or harvest results.
 - Seasonal advice must be correct for today's date in zone 10a / Alameda; flag region-dependence.
-- No pesticide, herbicide, or fertilizer dosing; no product-specific chemical recommendations.
+- **Organic only, always.** Never recommend a pesticide, herbicide, fungicide or synthetic fertilizer — not by product, not by category ("a copper spray", "a systemic", "a weed killer"), not as a last resort. Pest, disease and weed answers are limited to: identification, hand-picking, water spray, barriers and netting, row cover, airflow and watering changes, pruning out, crop rotation, companion planting, beneficial insects, compost, mulch and healthy soil. If a problem has no organic fix worth giving, say that and move on. Before finishing a spec, list every pest/disease/weed line it contains and confirm each one passes this rule.
+- No fertilizer dosing; no product-specific recommendations of any kind.
 - No claims about foraging, medicinal uses, or edibility of wild/ornamental plants.
 
 ## Supplied testimonials (verbatim; attribute as shown; use only these)
@@ -54,5 +55,5 @@ Voice: warm, encouraging, down-to-earth, practical — a knowledgeable neighbor,
 Hook line → 1–3 short sentences of value → CTA: register for the free class, link in bio → 3–5 hashtags (broad + local: #alamedaca #bayareagardening #zone10agardening #eastbaygardening). Facebook may include the URL in text. TikTok caption short.
 
 ## Files
-- `template.html` — brand template (tokens from the Yarden design system). `render_slides.py` — JSON spec → JPEGs in both sizes (9:16 + 4:5 feed), warns on text overflow. `publish_buffer.py` — Buffer GraphQL publisher (`--check`, `--dry-run`); urls.json `urls` → TikTok, `feedUrls` → Instagram + Facebook. `assets/photos/photos.json` — photo library. `samples/` — approved sample specs.
+- `template.html` — brand template (tokens from the Yarden design system). `render_slides.py` — JSON spec → JPEGs in both sizes (9:16 + 4:5 feed), warns on text overflow. `publish_buffer.py` — Buffer GraphQL publisher (`--check`, `--dry-run`, `--draft --due-at` for approval-gated drafts, `--delete` for cleanup); urls.json `urls` → TikTok, `feedUrls` → Instagram + Facebook. `assets/photos/photos.json` — photo library. `samples/` — approved sample specs.
 - State lives in the pipeline artifact's database: `config/settings`, `config/calendar`, `backlog/*`, `posts/*`, `errors/*`.
