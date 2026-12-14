@@ -20,6 +20,16 @@ Spec format:
 }
 RULES: no "Free in-person class · Alameda, CA" pill on any slide (the class is mentioned in text and on the CTA slide instead). The Yarden wordmark appears only on the CTA slide ("brand" flags are ignored). Library photos appear only on slide 1 ("photo-hook") or the CTA slide ("cta" with "photo"); a "photo" on any middle slide is dropped and the slide renders as text.
 <hl>…</hl> marks the one highlighted phrase in a heading.
+
+WEEKLY TO-DO LIST (Sundays): a single-image post instead of a carousel. Spec:
+{
+  "slug": "2026-12-20-weekly-todo", "format": "todo",
+  "week": "Dec 21 – 27",                      # the coming Monday–Sunday, as printed
+  "heading": "Your Garden <hl>To-Do List</hl>",   # optional; this is the default
+  "items": [ {"text": "Sow peas and fava beans", "note": "direct in beds; soak seed overnight"}, ... ],  # 5–7 items, notes optional
+  "footer": "Free class every other Saturday"    # optional one-liner printed above the URL
+}
+Renders ONE image per size: out/<slug>-01.jpg (9:16) and out/feed/<slug>-01.jpg (4:5).
 Photos are looked up in ./assets/photos/ ; a missing photo makes the slide fall back to a text card (never a stock image).
 """
 import json, os, sys, re, html, base64, pathlib
@@ -134,6 +144,26 @@ def slide_cta(s, i, n):
       <div class="cta-line">Save your spot — <span class="hl">it's free</span></div><div class="url">learnwithyarden.com</div></div></div>
       {WAVE.format(fill="#d1fae0")}</div>'''
 
+def slide_todo(spec):
+    """Sunday single-image post: the week's garden to-do list. Wordmark + URL are allowed (it is the only slide)."""
+    items = spec["items"]
+    assert 5 <= len(items) <= 7, "A to-do list needs 5-7 items"
+    rows = ""
+    for it in items:
+        if isinstance(it, str):
+            it = {"text": it}
+        note = f'<div class="todo-note">{hl(it["note"])}</div>' if it.get("note") else ""
+        rows += f'<div class="todo-item"><div class="todo-box"></div><div class="todo-text"><div class="todo-main">{hl(it["text"])}</div>{note}</div></div>'
+    heading = spec.get("heading", "Your Garden <hl>To-Do List</hl>")
+    eyebrow = spec.get("eyebrow", "This week in the garden · Alameda, zone 10a")
+    footer = spec.get("footer", "Free in-person class every other Saturday")
+    return f'''<div class="slide ground-cream todo"><div class="glow-amber"></div><div class="safe">
+      <div class="stack todo-head"><div class="eyebrow">{hl(eyebrow)}</div><div class="heading">{hl(heading)}</div>
+      <div class="script">{hl(spec["week"])}</div></div>
+      <div class="card todo-card">{rows}</div>
+      <div class="todo-foot"><img class="logo" src="{LOGO_SRC}" alt="Yarden"><div class="todo-foot-text">{hl(footer)} · <b>learnwithyarden.com</b></div></div>
+      </div></div>'''
+
 RENDER = {"hook": slide_hook, "photo-hook": slide_photo_hook, "tip": slide_tip, "list": slide_list, "photo": slide_photo, "quote": slide_quote, "cta": slide_cta}
 
 # Two output formats from one spec:
@@ -144,9 +174,10 @@ FORMATS = {"story": (1920, ""), "feed": (1350, "feed")}
 
 OVERFLOW_JS = """() => {
   const H = document.querySelector('.slide').getBoundingClientRect().height, W = 1080, bad = [];
-  document.querySelectorAll('.safe .stack, .safe .stack > *, .swipe').forEach(el => {
+  document.querySelectorAll('.safe .stack, .safe .stack > *, .swipe, .todo-card, .todo-foot').forEach(el => {
     const r = el.getBoundingClientRect();
-    if (r.top < 0 || r.bottom > H || r.left < 0 || r.right > W) bad.push(el.className + ' ' + Math.round(r.top) + '..' + Math.round(r.bottom));
+    const lim = (H > 1400 && el.closest('.todo')) ? 1620 : H;
+    if (r.top < 0 || r.bottom > lim || r.left < 0 || r.right > W) bad.push(el.className + ' ' + Math.round(r.top) + '..' + Math.round(r.bottom));
   });
   const sw = document.querySelector('.swipe'), st = document.querySelector('.safe .stack');
   if (sw && st && st.getBoundingClientRect().bottom > sw.getBoundingClientRect().top) bad.push('text overlaps swipe cue');
@@ -155,17 +186,21 @@ OVERFLOW_JS = """() => {
 
 def render(spec_path, out_dir, formats=("story", "feed")):
     spec = json.loads(pathlib.Path(spec_path).read_text())
-    slides = spec["slides"]
-    assert 5 <= len(slides) <= 7, "A slideshow must have 5-7 slides"
-    for k, sl in enumerate(slides[1:-1], 1):
-        assert sl["kind"] != "photo-hook", f"slide {k+1}: photo-hook is only allowed as slide 1"
-        if sl.get("photo"):
-            print(f"note: slide {k+1} photo ignored — photos only on first/last slide", file=sys.stderr)
-    assert slides[0]["kind"] in ("hook", "photo-hook") and slides[-1]["kind"] == "cta", "Slide 1 must be a hook, last slide the CTA"
+    todo = spec.get("format") == "todo"
+    if todo:
+        slides = [spec]   # one image: the whole spec is the slide
+    else:
+        slides = spec["slides"]
+        assert 5 <= len(slides) <= 7, "A slideshow must have 5-7 slides"
+        for k, sl in enumerate(slides[1:-1], 1):
+            assert sl["kind"] != "photo-hook", f"slide {k+1}: photo-hook is only allowed as slide 1"
+            if sl.get("photo"):
+                print(f"note: slide {k+1} photo ignored — photos only on first/last slide", file=sys.stderr)
+        assert slides[0]["kind"] in ("hook", "photo-hook") and slides[-1]["kind"] == "cta", "Slide 1 must be a hook, last slide the CTA"
     out = pathlib.Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     paths = []
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+        browser = p.chromium.launch(executable_path=os.environ.get("CHROME_PATH", "/usr/bin/google-chrome"), args=["--no-sandbox"])
         for fmt in formats:
             height, cls = FORMATS[fmt]
             dest = out / "feed" if fmt == "feed" else out
@@ -173,7 +208,7 @@ def render(spec_path, out_dir, formats=("story", "feed")):
             page = browser.new_page(viewport={"width": 1080, "height": height}, device_scale_factor=1)
             tpl = TEMPLATE.replace('<html lang="en">', f'<html lang="en" class="{cls}">') if cls else TEMPLATE
             for i, s in enumerate(slides):
-                body = RENDER[s["kind"]](s, i, len(slides))
+                body = slide_todo(s) if todo else RENDER[s["kind"]](s, i, len(slides))
                 page.set_content(tpl.replace("<!-- SLIDE_CONTENT -->", body), wait_until="networkidle")
                 page.evaluate("document.fonts.ready")
                 page.wait_for_timeout(300)

@@ -1,0 +1,20 @@
+{
+  "slug": "sample-weekly-todo",
+  "format": "todo",
+  "pillar": "todo",
+  "week": "Dec 15 – 21",
+  "items": [
+    {"text": "Sow peas and fava beans", "note": "straight into the bed; they love our cool, damp weeks"},
+    {"text": "Transplant lettuce, kale and chard", "note": "nursery starts settle in fast this month"},
+    {"text": "Plant onion starts", "note": "4 inches apart in your sunniest spot"},
+    {"text": "Mulch bare soil before the next rain", "note": "straw or leaves, 2–3 inches deep"},
+    {"text": "Skip watering after a good rain", "note": "check with a finger first; beds stay damp for days"},
+    {"text": "Pick citrus and greens as you need them", "note": "lemons, kale and chard keep better on the plant"},
+    {"text": "Pull weeds while they're tiny", "note": "ten minutes now saves an hour in February"}
+  ],
+  "captions": {
+    "instagram": "Your Alameda garden to-do list for the week of Dec 15 ✅ Save this and tick them off as you go. Not sure where to start? Our free in-person Intro to Gardening class runs every other Saturday at Makerfarm — link in bio. #alamedaca #bayareagardening #zone10agardening #wintergarden",
+    "facebook": "This week in the garden (Alameda, zone 10a): sow peas and favas, transplant greens, mulch before the rain. Save the list and tick things off as you go. Want help with your own space? Our free in-person class runs every other Saturday at Makerfarm: learnwithyarden.com",
+    "tiktok": "Your garden to-do list this week, Alameda edition ✅ Free class every other Saturday, link in bio #alamedaca #bayareagardening #zone10agardening"
+  }
+}

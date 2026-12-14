@@ -19,9 +19,12 @@ Voice: warm, encouraging, down-to-earth, practical — a knowledgeable neighbor,
 4. **myth** — quick diagnosis of a common problem + the real fix (identification + organic/cultural fixes only)
 5. **class-preview** — what the class is, who it's for, what you leave with (use class/Jason photos + supplied testimonials)
 
+## Sunday: weekly garden to-do list (Isaac, 2026-12-14)
+Every Sunday the one post is a single-image checklist for the coming Monday–Sunday, not a carousel (`"format": "todo"` spec; see render_slides.py). 5–7 concrete, dated-to-this-week tasks for zone 10a / Alameda drawn from config/calendar plus upkeep (sow, transplant, harvest, mulch, watering, pruning, weeding, compost); organic only; no product names. "text" ≤ 34 characters, "note" ≤ 48. The image carries the Yarden wordmark, the class line and the URL in its footer; captions carry the link-in-bio CTA. Both sizes are rendered and posted like any other day (TikTok 9:16, Instagram + Facebook 4:5), as drafts due noon.
+
 ## Slide rules
 - Two sizes are rendered from every spec: **1080×1920 (9:16) for TikTok** and **1080×1350 (4:5) for Instagram + Facebook** (out/feed/). IG/FB feeds cap portrait images at 4:5 — a 9:16 image shows up shrunk with white bars on both sides, so never send the 9:16 set to them.
-- 5–7 slides. Slide 1 = hook that works with no caption. Last slide = soft CTA. The template prints "Save your spot — it's free" and "learnwithyarden.com" on the CTA slide, so the CTA body must NOT repeat the URL, "link in bio", or "register at…" — it describes the class in 1–2 sentences and stops. (Captions still say "link in bio".)
+- Carousels (every day but Sunday): 5–7 slides. Slide 1 = hook that works with no caption. Last slide = soft CTA. The template prints "Save your spot — it's free" and "learnwithyarden.com" on the CTA slide, so the CTA body must NOT repeat the URL, "link in bio", or "register at…" — it describes the class in 1–2 sentences and stops. (Captions still say "link in bio".)
 - Large type, high contrast, content inside the safe zone (template handles it). Nothing that looks tappable — no buttons.
 - The swipe cue "(SWIPE LEFT TO WATCH)" appears centered on slide 1 only; no cue on any other slide (template enforces this).
 - Slide text must never overlap the swipe cue. The template reserves a strip above it; keep hook text under ~90 characters and bodies under ~240 so nothing overflows into that strip. After rendering, check slide 1 and any dense slide.

@@ -101,7 +101,7 @@ def build_input(service, channel_id, spec, urls, mode, due_at=None, draft=False)
     hook = re.sub(r"<[^>]+>", "", spec["slides"][0]["text"])
     if service == "tiktok" and any(u.lower().endswith(".png") for u in urls):
         raise RuntimeError("TikTok photo posts reject PNG — slides must be JPEG")
-    assets = [{"image": {"url": u, "metadata": {"altText": f"Slide {i+1} of a Yarden gardening tip"}}} for i, u in enumerate(urls)]
+    assets = [{"image": {"url": u, "metadata": {"altText": ("Yarden weekly garden to-do list" if spec.get("format") == "todo" else f"Slide {i+1} of a Yarden gardening tip")}}} for i, u in enumerate(urls)]
     inp = {"text": text, "channelId": channel_id, "schedulingType": "automatic", "mode": mode, "assets": assets}
     if due_at:
         inp["dueAt"] = due_at
@@ -152,7 +152,10 @@ def main(argv):
     services = [s for s in SERVICES if only is None or s in only]
     spec = json.load(open(args[0])); url_doc = json.load(open(args[1]))
     urls = url_doc["urls"]; feed_urls = url_doc.get("feedUrls")
-    assert 5 <= len(urls) <= 7, "need 5-7 slide URLs"
+    if spec.get("format") == "todo":
+        assert len(urls) == 1, "a weekly to-do post is exactly one image"
+    else:
+        assert 5 <= len(urls) <= 7, "need 5-7 slide URLs"
     if feed_urls is not None:
         assert len(feed_urls) == len(urls), "feedUrls must have one URL per slide, same order as urls"
     if feed_urls is None:
