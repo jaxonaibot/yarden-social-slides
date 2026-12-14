@@ -18,8 +18,25 @@ Spec format:
     {"kind": "cta"}
   ]
 }
-RULES: no "Free in-person class · Alameda, CA" pill on any slide (the class is mentioned in text and on the CTA slide instead). The Yarden wordmark appears only on the CTA slide ("brand" flags are ignored). Library photos appear only on slide 1 ("photo-hook") or the CTA slide ("cta" with "photo"); a "photo" on any middle slide is dropped and the slide renders as text.
+RULES: no "Free in-person class · Alameda, CA" pill on any slide (the class is mentioned in text and on the CTA slide instead). The Yarden wordmark appears only on the CTA slide ("brand" flags are ignored).
 <hl>…</hl> marks the one highlighted phrase in a heading.
+
+MIDDLE-SLIDE KINDS (since 2026-12-14; photos ARE allowed on middle slides — use them):
+  {"kind": "tip",       "num": 1, "heading": "...", "body": "...", "photo": "x.jpg"?}        photo = half-height banner above the text
+  {"kind": "step",      "num": 2, "heading": "...", "body": "...", "photo": "x.jpg"?}        like tip, labelled "Step 2"
+  {"kind": "list",      "heading": "...", "items": [...]}                                      ticked list card
+  {"kind": "checklist", "heading": "...", "items": [...]}                                      empty-box checklist card
+  {"kind": "number",    "value": "6", "unit": "hours", "heading": "of sun a day for tomatoes", "body": "..."?, "photo": "x.jpg"?}
+  {"kind": "dodont",    "heading": "...", "dont": "...", "do": "..."}                           cross card + check card
+  {"kind": "myth",      "myth": "...", "truth": "...", "photo": "x.jpg"?}                        myth struck through, truth below
+  {"kind": "split",     "heading": "...", "top": {"label": "Before", "text": "...", "photo": "x.jpg"?}, "bottom": {"label": "After", ...}}
+  {"kind": "saying",    "text": "...", "photo": "x.jpg"}                                        one short line in script type over a full-bleed photo (our own words, never a testimonial)
+  {"kind": "qa",        "question": "...", "answer": "..."?, "photo": "x.jpg"?}                 answer may be left out ("swipe for the answer"), the next slide answers
+  {"kind": "photo",     "photo": "x.jpg", "heading": "...", "body": "...", "frame": "tall|short|banner|natural"}
+  {"kind": "quote",     "quote": "...", "by": "..."}                                            supplied testimonials ONLY
+Any middle slide may set "ground": "cream" | "sand" | "paper" | "forest" (dark green, light type) | "photo" (its photo full-bleed behind the text; needs "photo").
+Body text is capped at ~25 words per slide: the renderer prints "WARNING long text" for anything over 30.
+The spec's top-level "layout" names the carousel's dominant layout (before-after, big-number, do-dont, step-by-step, myth-truth, saying, checklist, qa, classic); the task logs it and avoids repeating one within 14 days.
 
 WEEKLY TO-DO LIST (Sundays): a single-image post instead of a carousel. Spec:
 {
@@ -67,6 +84,34 @@ def photo_tag(name, cls="photo tall", focus=None):
     style = f' style="object-position:{html.escape(focus)}"' if focus else ""
     return f'<img class="{cls}" src="data:{mime};base64,{b}" alt=""{style}>'
 
+GROUNDS = {"cream": "ground-cream", "sand": "ground-sand", "paper": "ground-paper", "forest": "ground-forest", "photo": "ground-photo"}
+
+def ground_of(s, i):
+    g = s.get("ground")
+    if g == "photo" and not (s.get("photo") and (PHOTOS / s["photo"]).exists()):
+        g = "forest"   # asked for a photo ground without a usable photo -> dark ground instead
+    if g in GROUNDS:
+        return GROUNDS[g]
+    return "ground-cream" if i % 2 else "ground-sand"
+
+def open_slide(s, i, extra=""):
+    """Opens the .slide div with its ground; for ground-photo also lays the photo + shade behind the content."""
+    g = ground_of(s, i)
+    dark = " dark" if g in ("ground-forest", "ground-photo") else ""
+    html_ = f'<div class="slide {g}{dark} {extra}">'
+    if g == "ground-photo":
+        html_ += photo_tag(s["photo"], "bg", s.get("focus")) + '<div class="shade"></div>'
+    return html_
+
+def banner(s):
+    """Optional half-height photo banner above a slide's text (middle slides)."""
+    if not s.get("photo") or ground_of(s, 0) == "ground-photo":
+        return ""
+    return photo_tag(s["photo"], "photo banner-half", s.get("focus")) or ""
+
+def words(*texts):
+    return sum(len(re.sub(r"<[^>]+>", "", t or "").split()) for t in texts)
+
 def slide_hook(s, i, n):
     script = f'<div class="script">{hl(s["script"])}</div>' if s.get("script") else ""
     eyebrow = f'<div class="eyebrow">{hl(s["eyebrow"])}</div>' if s.get("eyebrow") else ""
@@ -88,33 +133,79 @@ def slide_photo_hook(s, i, n):
       </div></div>
       {swipe()}</div>'''
 
-def slide_tip(s, i, n):
-    num = f'<div class="num">{s["num"]}</div>' if s.get("num") is not None else ""
+def slide_tip(s, i, n, label=None):
+    if s.get("num") is not None:
+        num = f'<div class="step-label">Step {s["num"]}</div>' if label == "step" else f'<div class="num">{s["num"]}</div>'
+    else:
+        num = ""
     body = f'<div class="body">{hl(s["body"])}</div>' if s.get("body") else ""
-    ground = s.get("ground", "ground-cream" if i % 2 else "ground-sand")
-    return f'''<div class="slide {ground}"><div class="safe vc">{num}
-      <div class="stack"><div class="heading">{hl(s["heading"])}</div><div class="divider"></div>{body}</div></div>
-      {brand_corner() if s.get("brand") else ""}</div>'''
+    return f'''{open_slide(s, i)}<div class="safe vc">{banner(s)}{num}
+      <div class="stack"><div class="heading">{hl(s["heading"])}</div><div class="divider"></div>{body}</div></div></div>'''
+
+def slide_step(s, i, n):
+    return slide_tip(s, i, n, label="step")
+
+def slide_checklist(s, i, n):
+    rows = "".join(f'<div class="todo-item"><div class="todo-box"></div><div class="todo-text"><div class="todo-main">{hl(t)}</div></div></div>' for t in s["items"])
+    return f'''{open_slide(s, i)}<div class="safe vc">
+      <div class="stack"><div class="heading">{hl(s["heading"])}</div><div class="divider"></div>
+      <div class="card todo-card">{rows}</div></div></div></div>'''
+
+def slide_number(s, i, n):
+    unit = f'<div class="big-unit">{hl(s["unit"])}</div>' if s.get("unit") else ""
+    body = f'<div class="body">{hl(s["body"])}</div>' if s.get("body") else ""
+    return f'''{open_slide(s, i)}<div class="safe vc">{banner(s)}
+      <div class="stack"><div class="big-row"><div class="big-number">{hl(s["value"])}</div>{unit}</div>
+      <div class="heading sm">{hl(s["heading"])}</div>{body}</div></div></div>'''
+
+def slide_dodont(s, i, n):
+    heading = f'<div class="heading sm">{hl(s["heading"])}</div>' if s.get("heading") else ""
+    return f'''{open_slide(s, i)}<div class="safe vc">
+      <div class="stack">{heading}
+      <div class="card-dont"><div class="mark">✗</div><div class="dd-text"><div class="dd-label">Don't</div>{hl(s["dont"])}</div></div>
+      <div class="card-do"><div class="mark">✓</div><div class="dd-text"><div class="dd-label">Do</div>{hl(s["do"])}</div></div>
+      </div></div></div>'''
+
+def slide_myth(s, i, n):
+    return f'''{open_slide(s, i)}<div class="safe vc">{banner(s)}
+      <div class="stack"><div class="eyebrow">Myth</div><div class="myth-text">{hl(s["myth"])}</div>
+      <div class="divider"></div><div class="eyebrow truth">Truth</div><div class="heading sm">{hl(s["truth"])}</div></div></div></div>'''
+
+def slide_split(s, i, n):
+    def panel(p, cls):
+        img = photo_tag(p.get("photo"), "photo panel-photo", p.get("focus")) if p.get("photo") else None
+        return f'''<div class="panel {cls}">{img or ""}<div class="panel-label">{hl(p["label"])}</div><div class="panel-text">{hl(p["text"])}</div></div>'''
+    heading = f'<div class="heading sm">{hl(s["heading"])}</div>' if s.get("heading") else ""
+    return f'''{open_slide(s, i)}<div class="safe vc"><div class="stack split">{heading}
+      {panel(s["top"], "panel-top")}{panel(s["bottom"], "panel-bottom")}</div></div></div>'''
+
+def slide_saying(s, i, n):
+    s = {**s, "ground": "photo"}
+    if not (s.get("photo") and (PHOTOS / s["photo"]).exists()):
+        s["ground"] = "forest"
+    return f'''{open_slide(s, i, "saying")}<div class="safe vc center">
+      <div class="stack"><div class="saying-text">{hl(s["text"])}</div></div></div></div>'''
+
+def slide_qa(s, i, n):
+    answer = (f'<div class="divider"></div><div class="eyebrow">Answer</div><div class="body">{hl(s["answer"])}</div>' if s.get("answer")
+              else '<div class="divider"></div><div class="eyebrow">Swipe for the answer →</div>')
+    return f'''{open_slide(s, i)}<div class="safe vc">{banner(s)}
+      <div class="stack"><div class="eyebrow">Question</div><div class="heading">{hl(s["question"])}</div>{answer}</div></div></div>'''
 
 def slide_list(s, i, n):
     items = "".join(f'<div class="check">{hl(t)}</div>' for t in s["items"])
-    ground = s.get("ground", "ground-cream" if i % 2 else "ground-sand")
-    return f'''<div class="slide {ground}"><div class="safe vc">
+    return f'''{open_slide(s, i)}<div class="safe vc">
       <div class="stack"><div class="heading">{hl(s["heading"])}</div><div class="divider"></div>
-      <div class="card"><div class="stack">{items}</div></div></div></div>
-      {brand_corner() if s.get("brand") else ""}</div>'''
+      <div class="card"><div class="stack">{items}</div></div></div></div></div>'''
 
 def slide_photo(s, i, n):
-    if 0 < i < n - 1:   # Rule: library photos only on the first or last slide -> render as a text card
-        return slide_tip({k: v for k, v in s.items() if k not in ("photo", "frame", "focus")}, i, n)
     cls = {"tall": "photo tall", "short": "photo short", "banner": "photo banner", "natural": "photo natural"}[s.get("frame", "tall")]
     img = photo_tag(s.get("photo"), cls, s.get("focus"))
     if img is None:            # no photo available -> text card, never a stock/generated image
         return slide_tip({**s, "num": s.get("num")}, i, n)
     body = f'<div class="body">{hl(s["body"])}</div>' if s.get("body") else ""
-    return f'''<div class="slide ground-paper"><div class="safe vc">
-      <div class="stack"><div class="heading">{hl(s["heading"])}</div>{img}{body}</div></div>
-      {brand_corner() if s.get("brand", True) else ""}</div>'''
+    return f'''{open_slide({**s, "ground": s.get("ground", "paper")}, i)}<div class="safe vc">
+      <div class="stack"><div class="heading">{hl(s["heading"])}</div>{img}{body}</div></div></div>'''
 
 def slide_quote(s, i, n):
     """A supplied testimonial, verbatim. Only use text Isaac supplied; never invent quotes."""
@@ -164,7 +255,19 @@ def slide_todo(spec):
       <div class="todo-foot"><img class="logo" src="{LOGO_SRC}" alt="Yarden"><div class="todo-foot-text">{hl(footer)} · <b>learnwithyarden.com</b></div></div>
       </div></div>'''
 
-RENDER = {"hook": slide_hook, "photo-hook": slide_photo_hook, "tip": slide_tip, "list": slide_list, "photo": slide_photo, "quote": slide_quote, "cta": slide_cta}
+RENDER = {"hook": slide_hook, "photo-hook": slide_photo_hook, "tip": slide_tip, "step": slide_step, "list": slide_list, "checklist": slide_checklist,
+          "number": slide_number, "dodont": slide_dodont, "myth": slide_myth, "split": slide_split, "saying": slide_saying, "qa": slide_qa,
+          "photo": slide_photo, "quote": slide_quote, "cta": slide_cta}
+WORD_CAP = 30   # body copy per middle slide; the runbook asks for ~25
+
+def long_text_warnings(slides):
+    out = []
+    for k, sl in enumerate(slides[1:-1], 1):
+        w = words(sl.get("body"), sl.get("answer"), sl.get("truth"), sl.get("myth"), sl.get("dont"), sl.get("do"),
+                  sl.get("top", {}).get("text"), sl.get("bottom", {}).get("text"), *sl.get("items", []))
+        if w > WORD_CAP:
+            out.append(f"WARNING long text slide {k+1}: {w} words (cap {WORD_CAP}) — one idea per slide, cut it down")
+    return out
 
 # Two output formats from one spec:
 #   story -> 1080x1920 (9:16) in out_dir/        : TikTok
@@ -194,8 +297,8 @@ def render(spec_path, out_dir, formats=("story", "feed")):
         assert 5 <= len(slides) <= 7, "A slideshow must have 5-7 slides"
         for k, sl in enumerate(slides[1:-1], 1):
             assert sl["kind"] != "photo-hook", f"slide {k+1}: photo-hook is only allowed as slide 1"
-            if sl.get("photo"):
-                print(f"note: slide {k+1} photo ignored — photos only on first/last slide", file=sys.stderr)
+        for w in long_text_warnings(slides):
+            print(w, file=sys.stderr)
         assert slides[0]["kind"] in ("hook", "photo-hook") and slides[-1]["kind"] == "cta", "Slide 1 must be a hook, last slide the CTA"
     out = pathlib.Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     paths = []

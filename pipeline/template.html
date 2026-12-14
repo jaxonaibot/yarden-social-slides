@@ -88,6 +88,58 @@ body{font-family:var(--font-body);color:var(--green-900);background:var(--green-
 .center{text-align:center;align-items:center}
 .divider{height:6px;width:160px;border-radius:var(--rfull);background:var(--amber-400);margin:36px 0}
 
+/* ---- Middle-slide variety (2026-12-14): dark + photo grounds, photo banners, new layouts ---- */
+.ground-forest{background:linear-gradient(170deg,#0a4a22 0%,#0c5f2b 100%);color:var(--green-50)}
+.ground-photo{background:var(--green-900);color:#fff}
+.ground-photo .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ground-photo .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,54,24,.35) 0%,rgba(7,54,24,.55) 40%,rgba(7,54,24,.9) 100%)}
+.slide.dark .heading,.slide.dark .body,.slide.dark .heading.sm,.slide.dark .todo-main,.slide.dark .big-number,.slide.dark .myth-text{color:#fff}
+.slide.dark .heading .hl,.slide.dark .hook .hl{color:var(--amber-200)}
+.slide.dark .body b{color:var(--amber-100)}
+.slide.dark .eyebrow,.slide.dark .big-unit,.slide.dark .step-label{color:var(--amber-200)}
+.slide.dark .num{background:rgba(255,255,255,.16);color:#fff}
+.slide.dark .card{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);box-shadow:none}
+.slide.dark .check,.slide.dark .todo-main{color:#fff}
+.slide.dark .check::before{color:var(--amber-200)}
+.slide.dark .todo-box{background:transparent;border-color:var(--amber-200)}
+.slide.dark .divider{background:var(--amber-300)}
+.slide.dark .photo{border-color:rgba(255,255,255,.3)}
+.heading.sm{font-size:70px}
+.photo.banner-half{height:520px;margin-bottom:12px}
+.step-label{font-family:var(--font-display);font-weight:700;font-size:34px;letter-spacing:.08em;text-transform:uppercase;color:var(--green-600);margin-bottom:24px}
+/* big number */
+.big-row{display:flex;align-items:baseline;gap:24px}
+.big-number{font-family:var(--font-display);font-weight:700;font-size:300px;line-height:.95;letter-spacing:-.04em;color:var(--green-600)}
+.big-unit{font-family:var(--font-display);font-weight:600;font-size:64px;color:var(--green-700)}
+/* do / don't */
+.card-dont,.card-do{display:flex;gap:32px;align-items:flex-start;border-radius:var(--r2xl);padding:48px 52px;font-size:52px;line-height:1.4;border:4px solid}
+.card-dont{background:var(--amber-50);border-color:var(--amber-200);color:var(--green-900)}
+.card-do{background:#fff;border-color:var(--green-200);color:var(--green-900)}
+.card-dont .mark,.card-do .mark{font-family:var(--font-display);font-weight:700;font-size:72px;line-height:1;flex:none;width:92px;height:92px;border-radius:var(--rfull);display:flex;align-items:center;justify-content:center}
+.card-dont .mark{background:var(--amber-200);color:#9a3412}
+.card-do .mark{background:var(--green-100);color:var(--green-700)}
+.dd-label{font-family:var(--font-display);font-weight:700;font-size:34px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.card-dont .dd-label{color:#9a3412}.card-do .dd-label{color:var(--green-600)}
+/* myth / truth */
+.myth-text{font-family:var(--font-display);font-weight:600;font-size:72px;line-height:1.15;color:var(--green-700);text-decoration:line-through;text-decoration-color:var(--amber-400);text-decoration-thickness:10px;opacity:.75}
+.eyebrow.truth{color:var(--green-600)}
+/* before / after split */
+.stack.split{gap:28px}
+.panel{position:relative;border-radius:var(--r2xl);overflow:hidden;border:4px solid var(--green-200);background:#fff;padding:40px 44px;display:flex;flex-direction:column;gap:12px}
+.panel .panel-photo{height:300px;border:0;border-radius:24px;box-shadow:none;margin-bottom:8px}
+.panel-label{font-family:var(--font-display);font-weight:700;font-size:32px;letter-spacing:.1em;text-transform:uppercase;color:var(--green-600)}
+.panel-bottom{border-color:var(--amber-200);background:var(--amber-50)}
+.panel-bottom .panel-label{color:#9a3412}
+.panel-text{font-size:46px;line-height:1.35;color:var(--green-900)}
+.slide.dark .panel{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25)}
+.slide.dark .panel-text{color:#fff}
+.safe .stack .todo-card .todo-main{font-size:50px}
+.safe .stack .todo-card{gap:28px;padding:44px 48px}
+/* saying */
+.slide.saying .safe{justify-content:flex-end}
+.saying-text{font-family:var(--font-script);font-size:124px;line-height:1.1;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.35)}
+.saying-text .hl{color:var(--amber-200)}
+
 /* ---- Weekly to-do list (single image, Sundays) ----
    9:16: TikTok's UI covers the bottom ~18%, so the whole list (card + footer) must end above y=1620. */
 .todo .safe{padding-bottom:0;top:236px;bottom:300px}
@@ -135,6 +187,24 @@ html.feed,html.feed body,.feed .slide{height:1350px}
 .feed .wave{height:110px;width:100%}
 .feed .glow-amber{width:700px;height:700px}
 .feed .glow-sky{width:600px;height:600px}
+/* variety layouts in feed */
+.feed .heading.sm{font-size:62px}
+.feed .photo.banner-half{height:360px;margin-bottom:6px}
+.feed .step-label{font-size:30px;margin-bottom:14px}
+.feed .big-number{font-size:230px}
+.feed .big-unit{font-size:54px}
+.feed .card-dont,.feed .card-do{padding:32px 36px;font-size:42px;gap:24px}
+.feed .card-dont .mark,.feed .card-do .mark{width:76px;height:76px;font-size:60px}
+.feed .dd-label{font-size:30px}
+.feed .myth-text{font-size:62px}
+.feed .stack.split{gap:20px}
+.feed .panel{padding:30px 36px;gap:8px}
+.feed .panel .panel-photo{height:220px}
+.feed .panel-text{font-size:40px}
+.feed .saying-text{font-size:108px}
+.feed .slide.saying .safe{bottom:96px}
+.feed .safe .stack .todo-card .todo-main{font-size:42px}
+.feed .safe .stack .todo-card{gap:20px;padding:34px 40px}
 /* to-do list in feed */
 .feed .todo .safe{top:72px;bottom:64px;padding-bottom:0}
 .feed .todo .heading{font-size:70px}

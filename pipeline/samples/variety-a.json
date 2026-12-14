@@ -1,0 +1,15 @@
+{
+  "slug": "sample-variety-a",
+  "pillar": "tips",
+  "layout": "do-dont",
+  "slides": [
+    {"kind": "photo-hook", "photo": "bed-05-lettuce-bed-drip-netting.jpg", "eyebrow": "Beginner tips", "text": "Most new gardeners don't underwater. <hl>They overwater.</hl>"},
+    {"kind": "number", "value": "2", "unit": "knuckles", "heading": "deep is where you <hl>check</hl>", "body": "Dry at the second knuckle? Water. Still damp? Wait a day.", "photo": "bed-08-lettuce-spinach-seedlings-closeup.jpg"},
+    {"kind": "dodont", "heading": "Watering <hl>pots</hl>", "dont": "A quick splash every evening that wets the top inch and nothing else.", "do": "A slow soak every few days until water runs out the bottom."},
+    {"kind": "myth", "ground": "forest", "myth": "Wilting at noon means it needs water", "truth": "Leaves droop in heat to save moisture. <hl>Check the soil</hl> before you reach for the hose."},
+    {"kind": "split", "heading": "Same bed, <hl>six weeks</hl> apart", "top": {"label": "Week 1", "text": "Seedlings in, drip line laid, soaked once.", "photo": "bed-08-lettuce-spinach-seedlings-closeup.jpg"}, "bottom": {"label": "Week 6", "text": "Full heads, watered twice a week.", "photo": "bed-09-red-lettuce-onions-spinach-closeup.jpg"}},
+    {"kind": "saying", "photo": "harvest-06-kale-lettuce-lemons.jpg", "text": "Water the roots, <hl>not the leaves.</hl>"},
+    {"kind": "cta", "photo": "jason-student-beets.jpg", "heading": "Still Not Sure? <hl>Ask Jason.</hl>", "body": "A free, in-person class with Jason every other Saturday at Makerfarm in Alameda. Bring a photo of your plants."}
+  ],
+  "captions": {"instagram": "sample", "facebook": "sample", "tiktok": "sample"}
+}

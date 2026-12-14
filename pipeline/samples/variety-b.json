@@ -1,0 +1,15 @@
+{
+  "slug": "sample-variety-b",
+  "pillar": "seasonal",
+  "layout": "step-by-step",
+  "slides": [
+    {"kind": "hook", "eyebrow": "What to plant now", "script": "December in Alameda", "text": "Yes, you can still <hl>plant peas</hl> this week."},
+    {"kind": "qa", "ground": "photo", "photo": "bed-04-new-beds-cabbage-trellis-mulch.jpg", "question": "How late is <hl>too late</hl> for peas here?"},
+    {"kind": "step", "num": 1, "heading": "Soak the seed <hl>overnight</hl>", "body": "Eight hours in a jar of water. They sprout days sooner.", "photo": "bed-07-crate-greens-brassica-bed.jpg"},
+    {"kind": "step", "num": 2, "ground": "forest", "heading": "Sow an inch deep, <hl>2 inches apart</hl>", "body": "Along a trellis or the fence. Water once, then leave them alone."},
+    {"kind": "checklist", "heading": "Before you <hl>sow</hl>", "items": ["Sunniest spot you have", "Something to climb", "Soil that drains", "No watering until sprouts show"]},
+    {"kind": "tip", "ground": "photo", "photo": "bed-06-sideyard-beds-squash-trellis-fence.jpg", "heading": "Expect pods by <hl>March</hl>", "body": "Our mild winters are pea weather. Pick often and they keep coming."},
+    {"kind": "cta", "photo": "jason-selfie-cabbage-bed.jpg"}
+  ],
+  "captions": {"instagram": "sample", "facebook": "sample", "tiktok": "sample"}
+}
