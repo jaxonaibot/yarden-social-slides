@@ -18,6 +18,12 @@ urls.json  : {"urls": [...9:16 JPEG URLs...], "feedUrls": [...4:5 JPEG URLs...]}
              If "feedUrls" is missing, it looks for <dir>/feed/<file> next to each URL; if those are not all live,
              Instagram/Facebook fall back to "urls" and the result carries a warning.
 
+VIDEO POSTS (Mon/Wed/Fri Lemo films): urls.json is {"videoUrl": "<public .mp4 URL>", "thumbnailOffsetMs": 1500} and the spec
+             has "format": "video", "hook" (on-screen/title line) and "captions". The script uploads the file to Buffer once
+             (POST uploads.buffer.com/uploads/url, polls until the asset is ready) and attaches the same asset to all three
+             channels: Instagram as a reel (shared to feed), Facebook as a reel (falls back to a plain video post if Buffer
+             refuses the reel), TikTok as a video (title = hook). Same --draft / --due-at rules as carousels.
+
 Env: BUFFER_ACCESS_TOKEN (required unless --dry-run).
 Exit code 0 = every channel accepted; 2 = at least one channel failed (details in stdout JSON). Never retries.
 """
@@ -47,6 +53,44 @@ def channels(token):
         for c in gql(token, 'query($o: OrganizationId!) { channels(input: { organizationId: $o }) { id name service } }', {"o": o["id"]})["channels"]:
             out.append({**c, "organization": o["name"]})
     return out
+
+UPLOADS = "https://uploads.buffer.com/uploads/url"
+ASSETS_Q = """
+query Assets($input: AssetsInput!) {
+  assets(input: $input) { edges { node { id status type } } }
+}"""
+
+def org_id(token):
+    orgs = gql(token, "query { account { organizations { id name } } }")["account"]["organizations"]
+    if not orgs:
+        raise RuntimeError("no Buffer organization on this token")
+    return orgs[0]["id"]
+
+def upload_video(token, url, name, org):
+    """Ask Buffer to pull a public video URL into its asset store. Returns the asset id once status is 'ready'."""
+    body = json.dumps({"url": url, "metadata": {"name": name, "organizationId": org}}).encode()
+    req = urllib.request.Request(UPLOADS, data=body, headers={
+        "Content-Type": "application/json", "Authorization": f"Bearer {token}", "Prefer": "wait=60",
+        "User-Agent": "yarden-social-pipeline/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=90) as r:
+            data = json.loads(r.read()); code = r.status
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"upload HTTP {e.code}: {e.read()[:500].decode(errors='replace')}")
+    asset_id = data.get("id")
+    if not asset_id:
+        raise RuntimeError("upload returned no asset id: " + json.dumps(data)[:300])
+    status = data.get("status")
+    wait = 5
+    while status != "ready":
+        if status == "failed":
+            raise RuntimeError("Buffer could not fetch the video (asset failed)")
+        time.sleep(wait); wait = min(wait * 2, 60)
+        nodes = gql(token, ASSETS_Q, {"input": {"organizationId": org, "ids": [asset_id]}})["assets"]["edges"]
+        status = (nodes[0]["node"]["status"] if nodes else "processing")
+        if wait >= 60 and status != "ready":
+            raise RuntimeError(f"video asset still '{status}' after polling; giving up")
+    return asset_id
 
 def pick_channels(all_channels):
     picked = {}
@@ -95,7 +139,7 @@ mutation Delete($input: DeletePostInput!) {
   }
 }"""
 
-def build_input(service, channel_id, spec, urls, mode, due_at=None, draft=False):
+def build_input(service, channel_id, spec, urls, mode, due_at=None, draft=False, fb_type="post"):
     cap = spec.get("captions") or spec.get("caption") or {}
     if not cap:
         raise RuntimeError('spec needs "captions": {instagram, facebook, tiktok}')
@@ -107,15 +151,25 @@ def build_input(service, channel_id, spec, urls, mode, due_at=None, draft=False)
     if service == "tiktok" and any(u.lower().endswith(".png") for u in urls):
         raise RuntimeError("TikTok photo posts reject PNG — slides must be JPEG")
     assets = [{"image": {"url": u, "metadata": {"altText": ("Yarden weekly garden to-do list" if spec.get("format") == "todo" else f"Slide {i+1} of a Yarden gardening tip")}}} for i, u in enumerate(urls)]
+    return finish_input(service, channel_id, text, hook, assets, mode, due_at, draft, video=False, fb_type=fb_type)
+
+def build_video_input(service, channel_id, spec, asset_id, thumb_ms, mode, due_at=None, draft=False, fb_type="reel"):
+    cap = spec.get("captions") or spec.get("caption") or {}
+    text = cap.get(service) or cap.get("instagram")
+    hook = re.sub(r"<[^>]+>", "", spec.get("hook") or spec.get("title") or "Yarden")
+    assets = [{"video": {"id": asset_id, "metadata": {"thumbnailOffset": int(thumb_ms)}}}]
+    return finish_input(service, channel_id, text, hook, assets, mode, due_at, draft, video=True, fb_type=fb_type)
+
+def finish_input(service, channel_id, text, hook, assets, mode, due_at, draft, video, fb_type="post"):
     inp = {"text": text, "channelId": channel_id, "schedulingType": "automatic", "mode": mode, "assets": assets}
     if due_at:
         inp["dueAt"] = due_at
     if draft:
         inp["saveToDraft"] = True
     if service == "instagram":
-        inp["metadata"] = {"instagram": {"type": "post", "shouldShareToFeed": True}}
+        inp["metadata"] = {"instagram": {"type": ("reel" if video else "post"), "shouldShareToFeed": True}}
     elif service == "facebook":
-        inp["metadata"] = {"facebook": {"type": "post"}}
+        inp["metadata"] = {"facebook": {"type": (fb_type if video else "post")}}
     elif service == "tiktok":
         inp["metadata"] = {"tiktok": {"title": hook[:90]}}
     return inp
@@ -156,6 +210,8 @@ def main(argv):
     args = [a for a in argv if not a.startswith("--") and a not in skip]
     services = [s for s in SERVICES if only is None or s in only]
     spec = json.load(open(args[0])); url_doc = json.load(open(args[1]))
+    if spec.get("format") == "video" or url_doc.get("videoUrl"):
+        return main_video(spec, url_doc, services, mode, due_at, draft, dry, token)
     urls = url_doc["urls"]; feed_urls = url_doc.get("feedUrls")
     if spec.get("format") == "todo":
         assert len(urls) == 1, "a weekly to-do post is exactly one image"
@@ -190,6 +246,47 @@ def main(argv):
             results[s] = {"ok": False, "error": str(e), "channel": c["name"]}; ok = False
         time.sleep(1)
     print(json.dumps({"ok": ok, "warning": warning, "results": results}, indent=2))
+    return 0 if ok else 2
+
+def main_video(spec, url_doc, services, mode, due_at, draft, dry, token):
+    video_url = url_doc["videoUrl"]; thumb = url_doc.get("thumbnailOffsetMs", 1500)
+    assert video_url.lower().endswith(".mp4"), "videoUrl must be a direct public .mp4 link"
+    results = {}
+    if dry:
+        for s in services:
+            results[s] = {"dryRun": True, "input": build_video_input(s, "<channel>", spec, "<asset-id>", thumb, mode, due_at, draft)}
+        print(json.dumps({"ok": True, "dryRun": True, "videoUrl": video_url, "results": results}, indent=2)); return 0
+    if not token:
+        print(json.dumps({"ok": False, "error": "BUFFER_ACCESS_TOKEN not set"})); return 2
+    org = org_id(token)
+    try:
+        asset_id = upload_video(token, video_url, video_url.rsplit("/", 1)[-1], org)
+    except Exception as e:
+        print(json.dumps({"ok": False, "stage": "upload", "error": str(e)})); return 2
+    picked = pick_channels(channels(token))
+    ok = True
+    for s in services:
+        c = picked.get(s)
+        if not c:
+            results[s] = {"ok": False, "error": f"no unique {s} channel connected in Buffer"}; ok = False; continue
+        tries = ["reel", "post"] if s == "facebook" else [None]
+        for fb_type in tries:
+            try:
+                res = gql(token, CREATE, {"input": build_video_input(s, c["id"], spec, asset_id, thumb, mode, due_at, draft, fb_type=fb_type or "reel")})["createPost"]
+                if res.get("post"):
+                    results[s] = {"ok": True, "postId": res["post"]["id"], "dueAt": res["post"].get("dueAt"), "status": res["post"].get("status"), "channel": c["name"], "draft": draft, "assetId": asset_id, **({"facebookType": fb_type} if fb_type else {})}
+                    break
+                msg = res.get("message", "unknown MutationError")
+                results[s] = {"ok": False, "error": msg, "channel": c["name"]}
+                if fb_type == "reel" and "reel" in msg.lower():
+                    continue   # Facebook refused the reel: try once as a plain video post
+                ok = False; break
+            except Exception as e:
+                results[s] = {"ok": False, "error": str(e), "channel": c["name"]}; ok = False; break
+        else:
+            ok = False
+        time.sleep(1)
+    print(json.dumps({"ok": ok, "assetId": asset_id, "results": results}, indent=2))
     return 0 if ok else 2
 
 if __name__ == "__main__":

@@ -1,0 +1,501 @@
+{
+ "source": "https://github.com/lemomo-ai/lemo-opuscar (README, 99 styles, 2026-11-12)",
+ "note": "Styles flagged needsImageGenerator need an external image generator Isaac does not have; skip them. Rotation: never reuse a slug logged in posts.lemoStyle within the last 30 days.",
+ "styles": [
+  {
+   "name": "Caption News",
+   "slug": "caption-news",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "1920s Newsreel",
+   "slug": "newsreel",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Live Countdown Split-screen",
+   "slug": "countdown",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "City Symphony",
+   "slug": "city-symphony",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Visual Investigation",
+   "slug": "visual-investigation",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Constructivist Montage",
+   "slug": "kino-montage",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Sports Telestrator",
+   "slug": "telestrator",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Broadcast News Package",
+   "slug": "news-package",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Crayon Picture Book",
+   "slug": "crayon-book",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Watercolor Brush",
+   "slug": "watercolor",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Impasto Oil Painting",
+   "slug": "impasto",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Urban Sketch \u00b7 Pen & Wash",
+   "slug": "urban-sketch",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Colored-Pencil Science Illustration",
+   "slug": "colored-pencil",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "One-line Drawing",
+   "slug": "one-line",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Whiteboard Explainer",
+   "slug": "whiteboard",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Chalkboard",
+   "slug": "chalkboard",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Sketchnote",
+   "slug": "sketchnote",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Stick-figure Explainer",
+   "slug": "stick-explainer",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Tablet Sketch Explainer",
+   "slug": "ipad-sketch",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Marker on Paper",
+   "slug": "marker-paper",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Chinese Ink Wash",
+   "slug": "ink-wash",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Shadow Puppetry",
+   "slug": "shadow-puppet",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Ukiyo-e",
+   "slug": "ukiyoe",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Red Paper-cut",
+   "slug": "papercut-red",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Paper-cut Lightbox",
+   "slug": "paper-lantern",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Stained Glass",
+   "slug": "stained-glass",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Gilded Illumination",
+   "slug": "gilded-illumination",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Risograph Print",
+   "slug": "risograph",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Halftone Dossier",
+   "slug": "halftone-dossier",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Woodcut Print",
+   "slug": "woodcut",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Copperplate Engraving",
+   "slug": "engraving",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Silkscreen Travel Poster",
+   "slug": "silkscreen-poster",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Scratchboard Long Take",
+   "slug": "printed-long-take",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Pop Art",
+   "slug": "pop-art",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Vintage Engraving Collage",
+   "slug": "vintage-collage",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Swiss Motion Graphics",
+   "slug": "swiss-motion",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "60s Spy Title Sequence",
+   "slug": "spy-titles",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Art Deco",
+   "slug": "art-deco",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Pictogram Motion",
+   "slug": "pictogram-motion",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Bauhaus Shapes",
+   "slug": "bauhaus-shapes",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Scale Zoom Explainer",
+   "slug": "flat-space-explainer",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Text Flash Cuts",
+   "slug": "text-flash-cuts",
+   "needsImageGenerator": true
+  },
+  {
+   "name": "Silhouette Rhythm",
+   "slug": "silhouette-rhythm",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Blueprint",
+   "slug": "blueprint",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Isometric Infographic",
+   "slug": "iso-infographic",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Exploded Teardown",
+   "slug": "teardown",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Line-Art Cutaway",
+   "slug": "hardcore-info",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Color-Coded Mechanism",
+   "slug": "precise-mechanism",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Instruction Manual Art",
+   "slug": "instruction-manual",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Pen Plotter",
+   "slug": "pen-plotter",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Assembly-Line Diagram",
+   "slug": "assembly-line-diagram",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "1930s Rubber Hose Cartoon",
+   "slug": "rubber-hose",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "80s Cel Anime",
+   "slug": "cel-anime-80s",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Sci-Fi Sitcom Toon",
+   "slug": "scifi-toon",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Mid-century Cartoon",
+   "slug": "midcentury-toon",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Comic History Cartoon",
+   "slug": "comic-history",
+   "needsImageGenerator": true
+  },
+  {
+   "name": "Manga Panels",
+   "slug": "manga-panels",
+   "needsImageGenerator": true
+  },
+  {
+   "name": "16-bit Pixel RPG",
+   "slug": "pixel-rpg",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "2.5D Pixel Art",
+   "slug": "hd-2d",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Microgame Frenzy",
+   "slug": "microgame",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Rhythm Game Show",
+   "slug": "game-show",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "CRT ASCII Terminal",
+   "slug": "ascii-crt",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "1920s Silent Film",
+   "slug": "silent-film",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Liminal Found Footage",
+   "slug": "backrooms",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Scratch Film",
+   "slug": "scratch-film",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Double Exposure",
+   "slug": "double-exposure",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Dark Tech Keynote",
+   "slug": "dark-keynote",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Mascot Screencast",
+   "slug": "living-screencast",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Sci-fi Hologram HUD",
+   "slug": "hologram-hud",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Tabletop App Flythrough",
+   "slug": "desktop-flythrough",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Spreadsheet Film",
+   "slug": "spreadsheet",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "1-bit Dither",
+   "slug": "one-bit-dither",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Circuit Board",
+   "slug": "circuit-board",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Firefly Pointillism",
+   "slug": "firefly-pointillism",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Flow-field Wind Lines",
+   "slug": "flow-field",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Oscilloscope Math",
+   "slug": "oscilloscope-math",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Neon Tubes",
+   "slug": "neon-tubes",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Brick Toy",
+   "slug": "brick-toy",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Paper Pop-up Book",
+   "slug": "paper-popup",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Tilt-Shift Miniature",
+   "slug": "tilt-shift",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Low-poly Isometric Island",
+   "slug": "lowpoly-island",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Glass Product Render",
+   "slug": "glass-product",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Memphis Diorama",
+   "slug": "memphis-diorama",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Isometric People Scene",
+   "slug": "isometric-picture-book",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Crayon World 3D",
+   "slug": "crayon-world",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Satellite Briefing",
+   "slug": "satellite-briefing",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Engineering Briefing Board",
+   "slug": "briefing-board",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "LiDAR Survey",
+   "slug": "lidar-survey",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Under the Microscope",
+   "slug": "microscope",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Archive Light Table",
+   "slug": "archive-lighttable",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Security X-ray",
+   "slug": "security-xray",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Radar Sweep Documentary",
+   "slug": "dark-documentary",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Thermal Camera",
+   "slug": "thermal-camera",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Data Storytelling",
+   "slug": "dataviz",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Projection-Mapped Model",
+   "slug": "white-model",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Data Physicalization",
+   "slug": "data-physical",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Transit Map",
+   "slug": "transit-map",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "3D Map Explainer",
+   "slug": "map-explainer",
+   "needsImageGenerator": false
+  },
+  {
+   "name": "Blob Simulation",
+   "slug": "pip-simulation",
+   "needsImageGenerator": false
+  }
+ ]
+}
