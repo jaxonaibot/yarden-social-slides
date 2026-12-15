@@ -18,7 +18,7 @@ urls.json  : {"urls": [...9:16 JPEG URLs...], "feedUrls": [...4:5 JPEG URLs...]}
              If "feedUrls" is missing, it looks for <dir>/feed/<file> next to each URL; if those are not all live,
              Instagram/Facebook fall back to "urls" and the result carries a warning.
 
-VIDEO POSTS (Mon/Wed/Fri Lemo films): urls.json is {"videoUrl": "<public .mp4 URL>", "thumbnailOffsetMs": 1500} and the spec
+VIDEO POSTS (Mon/Wed/Fri Lemo films): urls.json is {"videoUrl": "<public .mp4 URL>"} (optional "thumbnailOffsetMs"; default none, Isaac wants no poster) and the spec
              has "format": "video", "hook" (on-screen/title line) and "captions". The script uploads the file to Buffer once
              (POST uploads.buffer.com/uploads/url, polls until the asset is ready) and attaches the same asset to all three
              channels: Instagram as a reel (shared to feed), Facebook as a reel (falls back to a plain video post if Buffer
@@ -157,7 +157,7 @@ def build_video_input(service, channel_id, spec, asset_id, thumb_ms, mode, due_a
     cap = spec.get("captions") or spec.get("caption") or {}
     text = cap.get(service) or cap.get("instagram")
     hook = re.sub(r"<[^>]+>", "", spec.get("hook") or spec.get("title") or "Yarden")
-    assets = [{"video": {"id": asset_id, "metadata": {"thumbnailOffset": int(thumb_ms)}}}]
+    assets = [{"video": {"id": asset_id, **({"metadata": {"thumbnailOffset": int(thumb_ms)}} if thumb_ms is not None else {})}}]
     return finish_input(service, channel_id, text, hook, assets, mode, due_at, draft, video=True, fb_type=fb_type)
 
 def finish_input(service, channel_id, text, hook, assets, mode, due_at, draft, video, fb_type="post"):
@@ -249,7 +249,7 @@ def main(argv):
     return 0 if ok else 2
 
 def main_video(spec, url_doc, services, mode, due_at, draft, dry, token):
-    video_url = url_doc["videoUrl"]; thumb = url_doc.get("thumbnailOffsetMs", 1500)
+    video_url = url_doc["videoUrl"]; thumb = url_doc.get("thumbnailOffsetMs")   # None = let each platform pick the frame (Isaac: no poster)
     assert video_url.lower().endswith(".mp4"), "videoUrl must be a direct public .mp4 link"
     results = {}
     if dry:
