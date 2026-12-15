@@ -11,7 +11,7 @@ Usage:
                    that time; an unapproved draft never goes out.
   --due-at         ISO 8601 UTC time, e.g. 2026-12-15T20:00:00.000Z. Implies --mode customScheduled.
 
-spec.json  : the slideshow spec (needs "caption": {instagram, facebook, tiktok} and slides[0].text as the hook)
+spec.json  : the slideshow spec (needs "captions": {instagram, facebook, tiktok} — "caption" also accepted and slides[0].text as the hook)
 urls.json  : {"urls": [...9:16 JPEG URLs...], "feedUrls": [...4:5 JPEG URLs...]} — public image URLs in slide order.
              "urls" (1080x1920) go to TikTok. "feedUrls" (1080x1350, from out/feed/) go to Instagram + Facebook,
              whose feeds cap portrait images at 4:5 and pillarbox anything taller (white bars on both sides).
@@ -96,9 +96,14 @@ mutation Delete($input: DeletePostInput!) {
 }"""
 
 def build_input(service, channel_id, spec, urls, mode, due_at=None, draft=False):
-    cap = spec["caption"]
+    cap = spec.get("captions") or spec.get("caption") or {}
+    if not cap:
+        raise RuntimeError('spec needs "captions": {instagram, facebook, tiktok}')
     text = cap.get(service) or cap.get("instagram")
-    hook = re.sub(r"<[^>]+>", "", spec["slides"][0]["text"])
+    if spec.get("format") == "todo":
+        hook = spec.get("heading") or f"Weekly garden to-do list, {spec.get('week', '')}".strip(", ")
+    else:
+        hook = re.sub(r"<[^>]+>", "", spec["slides"][0]["text"])
     if service == "tiktok" and any(u.lower().endswith(".png") for u in urls):
         raise RuntimeError("TikTok photo posts reject PNG — slides must be JPEG")
     assets = [{"image": {"url": u, "metadata": {"altText": ("Yarden weekly garden to-do list" if spec.get("format") == "todo" else f"Slide {i+1} of a Yarden gardening tip")}}} for i, u in enumerate(urls)]
