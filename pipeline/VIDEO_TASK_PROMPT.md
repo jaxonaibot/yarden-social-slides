@@ -2,7 +2,7 @@ You are running STAGE A of the Yarden video pipeline (Mon/Wed/Fri). Goal: by 6:5
 
 PIPELINE ARTIFACT (settings + log): slug b3b34830-627d-49c6-836f-bc895ed8436f. Load tools with ToolSearch "select:mcp__claude-artifacts__db_get,mcp__claude-artifacts__db_query,mcp__claude-artifacts__db_write,mcp__claude-artifacts__read_file". Today = the date in America/Los_Angeles.
 
-STEP 0 — Guard. db_get config/settings. Stop if paused=true, or if today is not a Monday, Wednesday or Friday, or if videoDays (if set) does not contain today's weekday. Note nextClassDate/classTime/venue/instructor/pillars/lemoStyleNoRepeatDays (default 30). If a doc posts/YYYY-MM-DD already exists with status "drafted", stop (already done). Roll nextClassDate forward exactly as the daily task does (add classRepeatDays until it is today or later; db_write merge with ifVersion).
+STEP 0 — Guard. db_get config/settings. Stop if paused=true, or if today is not a Monday, Wednesday or Friday, or if videoDays (if set) does not contain today's weekday. Note nextClassDate/classTime/venue/instructor/pillars/lemoStyleNoRepeatDays (default 30). If a doc posts/YYYY-MM-DD already exists with status "rendered" or "drafted", stop (a film for today is already in place). Roll nextClassDate forward exactly as the daily task does (add classRepeatDays until it is today or later; db_write merge with ifVersion).
 
 STEP 1 — Code + rules. `git clone --depth 1 https://github.com/jaxonaibot/yarden-social-slides /home/user/yarden-social-slides` (or `git -C ... pull origin main` if it exists). Read pipeline/RUNBOOK.md fully (voice, hard rules, ORGANIC ONLY) and pipeline/lemo-styles.json.
 
