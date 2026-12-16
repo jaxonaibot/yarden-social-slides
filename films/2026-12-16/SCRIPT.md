@@ -1,4 +1,4 @@
-# Yarden film — Wednesday 2026-12-17
+# Yarden film — Wednesday 2026-12-16
 **Title:** More fertilizer, more vegetables?
 **Style:** Sketchnote (`sketchnote`) · **Format:** 1080×1920 vertical · **Length:** 35–45 s total · **Narrator:** af_bella (Kokoro), warm and plain · **Subtitles:** burned in · **Music:** light, under the voice · **SOUND RULE:** narrator and music are the only sounds — no pen/drawing/paper sounds, no rain, no whooshes or clicks, every SFX layer off
 **Faceless:** no people, no faces, no stock footage. Draw plants, pots, a bed, rain, a compost layer, a calendar page for December.
