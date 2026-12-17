@@ -30,7 +30,7 @@ def _first(*c):
     return c[-1]
 LOGO = _first(HERE / "assets" / "yarden-logo.png", HERE / "yarden-logo.png")
 PHOTOS = _first(HERE / "assets" / "photos", HERE / "photos")
-SCENE_SECONDS = [7.0, 6.0, 6.0]
+SCENE_SECONDS = [9.0, 8.0, 8.0]   # 23.8 s film: the voice line runs ~21 s at speed 1.08 (Mac test, 2026-12-17)
 
 def data_uri(p):
     mime = "image/png" if p.suffix.lower() == ".png" else "image/jpeg"
