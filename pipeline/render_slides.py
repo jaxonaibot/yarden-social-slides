@@ -11,7 +11,11 @@ Spec format:
 {
   "slug": "2026-11-06-leggy-seedlings",
   "slides": [
-    {"kind": "hook",  "script": "Hey there!", "text": "Why are my seedlings so <hl>tall and floppy</hl>?", "eyebrow": "Myth-busting"},
+    {"kind": "photo-hook", "style": "photo-card", "photo": "x.jpg", "text": "Why are my seedlings so <hl>tall and floppy</hl>?", "eyebrow": "Myth-busting"},
+      SLIDE 1 STYLES (2026-12-17, Isaac: "way more random"): "style" is one of photo-bottom | photo-top | photo-card | photo-split | sticker | strip | polaroid (need "photo")
+      or hero | bigword | question (no photo). bigword takes "lead" (one huge word, default = first word); question takes "lead" (script line, default "Quick question…");
+      polaroid takes "caption". Without "style" the renderer picks one from the slug hash. The renderer prints "hookStyle <name>" on stderr; the task logs it and
+      must not reuse a style from the last 10 days.
     {"kind": "tip",   "num": 1, "heading": "They're <hl>reaching</hl> for light", "body": "..."},
     {"kind": "list",  "heading": "...", "items": ["...", "..."]},
     {"kind": "photo", "photo": "class-01.jpg", "heading": "...", "body": "..."},
@@ -112,26 +116,112 @@ def banner(s):
 def words(*texts):
     return sum(len(re.sub(r"<[^>]+>", "", t or "").split()) for t in texts)
 
-def slide_hook(s, i, n):
+HOOK_STYLES_PHOTO = ["photo-bottom", "photo-top", "photo-card", "photo-split", "sticker", "strip", "polaroid"]
+HOOK_STYLES_PLAIN = ["hero", "bigword", "question"]
+HOOK_STYLES = HOOK_STYLES_PHOTO + HOOK_STYLES_PLAIN
+SWIPE_BY_STYLE = {"photo-top": "(Swipe →)", "photo-card": "(Keep swiping)", "question": "(Swipe for the answer)", "bigword": "(Swipe →)",
+                  "sticker": "(Keep swiping)", "strip": "(Swipe left to watch)", "polaroid": "(Swipe →)"}
+
+def hook_style(s, spec_slug=""):
+    """Slide 1 style: spec "style" wins; otherwise a deterministic pick from the slug so no two days look alike by accident."""
+    st = s.get("style")
+    has_photo = bool(s.get("photo") and (PHOTOS / s["photo"]).exists())
+    pool = HOOK_STYLES if has_photo else HOOK_STYLES_PLAIN
+    if st in HOOK_STYLES_PHOTO and not has_photo:
+        print(f"WARNING hook style {st} needs a photo; falling back", file=sys.stderr); st = None
+    if st not in pool:
+        import hashlib
+        st = pool[int(hashlib.md5((spec_slug or s.get("text", "")).encode()).hexdigest(), 16) % len(pool)]
+    return st
+
+def _hook_bits(s):
     script = f'<div class="script">{hl(s["script"])}</div>' if s.get("script") else ""
     eyebrow = f'<div class="eyebrow">{hl(s["eyebrow"])}</div>' if s.get("eyebrow") else ""
     size = "hook sm" if len(s["text"]) > 60 else "hook"
-    return f'''<div class="slide ground-hero"><div class="glow-amber"></div><div class="glow-sky"></div>
-      <div class="safe"><div class="stack">{eyebrow}{script}<div class="{size}">{hl(s["text"])}</div></div>
-      </div>
-      {swipe()}</div>'''
+    return script, eyebrow, size
+
+def slide_hook(s, i, n):
+    """Slide 1 without a photo (style hero | bigword | question)."""
+    st = hook_style(s, s.get("_slug", ""))
+    if st in HOOK_STYLES_PHOTO:
+        st = "hero"
+    return HOOK_RENDER[st](s)
 
 def slide_photo_hook(s, i, n):
-    img = photo_tag(s.get("photo"), "bg", s.get("focus"))
-    if img is None:
+    """Slide 1 with a library photo; style chosen by hook_style()."""
+    if photo_tag(s.get("photo"), "bg", s.get("focus")) is None:
         return slide_hook(s, i, n)
-    script = f'<div class="script">{hl(s["script"])}</div>' if s.get("script") else ""
-    eyebrow = f'<div class="eyebrow">{hl(s["eyebrow"])}</div>' if s.get("eyebrow") else ""
-    size = "hook sm" if len(s["text"]) > 60 else "hook"
-    return f'''<div class="slide photo-hook">{img}<div class="shade"></div>
-      <div class="safe"><div class="stack">{eyebrow}{script}<div class="{size}">{hl(s["text"])}</div>
-      </div></div>
-      {swipe()}</div>'''
+    return HOOK_RENDER[hook_style(s, s.get("_slug", ""))](s)
+
+def hook_hero(s):
+    script, eyebrow, size = _hook_bits(s)
+    return f"""<div class="slide ground-hero"><div class="glow-amber"></div><div class="glow-sky"></div>
+      <div class="safe"><div class="stack">{eyebrow}{script}<div class="{size}">{hl(s["text"])}</div></div></div>
+      {swipe()}</div>"""
+
+def hook_photo_bottom(s):
+    img = photo_tag(s["photo"], "bg", s.get("focus")); script, eyebrow, size = _hook_bits(s)
+    return f"""<div class="slide photo-hook">{img}<div class="shade"></div>
+      <div class="safe"><div class="stack">{eyebrow}{script}<div class="{size}">{hl(s["text"])}</div></div></div>
+      {swipe()}</div>"""
+
+def hook_photo_top(s):
+    img = photo_tag(s["photo"], "bg", s.get("focus")); script, eyebrow, size = _hook_bits(s)
+    return f"""<div class="slide photo-hook hook-top">{img}<div class="shade"></div>
+      <div class="safe"><div class="stack">{eyebrow}<div class="{size}">{hl(s["text"])}</div>{script}</div></div>
+      {swipe(SWIPE_BY_STYLE["photo-top"])}</div>"""
+
+def hook_photo_card(s):
+    img = photo_tag(s["photo"], "bg", s.get("focus")); script, eyebrow, size = _hook_bits(s)
+    return f"""<div class="slide photo-hook hook-card">{img}<div class="shade light"></div>
+      <div class="safe"><div class="stack"><div class="hook-cardbox">{eyebrow}<div class="{size}">{hl(s["text"])}</div>{script}</div></div></div>
+      {swipe(SWIPE_BY_STYLE["photo-card"])}</div>"""
+
+def hook_photo_split(s):
+    img = photo_tag(s["photo"], "photo split-top", s.get("focus")); script, eyebrow, size = _hook_bits(s)
+    return f"""<div class="slide ground-cream hook-split">{img}
+      <div class="safe"><div class="stack">{eyebrow}<div class="{size}">{hl(s["text"])}</div>{script}</div></div>
+      {swipe()}</div>"""
+
+def hook_sticker(s):
+    img = photo_tag(s["photo"], "bg", s.get("focus")); script, eyebrow, size = _hook_bits(s)
+    return f"""<div class="slide photo-hook hook-sticker">{img}<div class="shade light"></div>
+      <div class="safe"><div class="stack">{script}<div class="sticker"><div class="{size}">{hl(s["text"])}</div></div>{eyebrow}</div></div>
+      {swipe(SWIPE_BY_STYLE["sticker"])}</div>"""
+
+def hook_strip(s):
+    img = photo_tag(s["photo"], "photo strip-band", s.get("focus")); script, eyebrow, size = _hook_bits(s)
+    pill = f'<div class="pill">{hl(s["eyebrow"])}</div>' if s.get("eyebrow") else ""
+    return f"""<div class="slide ground-forest dark hook-strip">
+      <div class="safe"><div class="stack">{script}<div class="{size}">{hl(s["text"])}</div>{img}{pill}</div></div>
+      {swipe(SWIPE_BY_STYLE["strip"])}</div>"""
+
+def hook_polaroid(s):
+    img = photo_tag(s["photo"], "polaroid-img", s.get("focus")); script, eyebrow, size = _hook_bits(s)
+    cap = s.get("caption") or s.get("eyebrow") or ""
+    return f"""<div class="slide ground-sand hook-polaroid"><div class="glow-amber"></div>
+      <div class="safe"><div class="stack"><div class="{size}">{hl(s["text"])}</div>
+      <div class="polaroid">{img}<div class="polaroid-cap">{hl(cap)}</div></div></div></div>
+      {swipe(SWIPE_BY_STYLE["polaroid"])}</div>"""
+
+def hook_bigword(s):
+    """One huge lead word (spec "lead", else the first word of the text) above the hook line."""
+    script, eyebrow, size = _hook_bits(s)
+    lead = s.get("lead") or re.sub(r"<[^>]+>", "", s["text"]).split()[0].strip(".,!?")
+    return f"""<div class="slide ground-forest dark hook-bigword"><div class="glow-amber"></div>
+      <div class="safe"><div class="stack">{eyebrow}<div class="bigword">{hl(lead)}</div><div class="hook sm">{hl(s["text"])}</div>{script}</div></div>
+      {swipe(SWIPE_BY_STYLE["bigword"])}</div>"""
+
+def hook_question(s):
+    script, eyebrow, size = _hook_bits(s)
+    lead = s.get("lead") or "Quick question…"
+    return f"""<div class="slide ground-paper hook-question"><div class="glow-sky"></div><div class="qmark">?</div>
+      <div class="safe"><div class="stack"><div class="script">{hl(lead)}</div><div class="{size}">{hl(s["text"])}</div>{eyebrow}</div></div>
+      {swipe(SWIPE_BY_STYLE["question"])}</div>"""
+
+HOOK_RENDER = {"hero": hook_hero, "photo-bottom": hook_photo_bottom, "photo-top": hook_photo_top, "photo-card": hook_photo_card,
+               "photo-split": hook_photo_split, "sticker": hook_sticker, "strip": hook_strip, "polaroid": hook_polaroid,
+               "bigword": hook_bigword, "question": hook_question}
 
 def slide_tip(s, i, n, label=None):
     if s.get("num") is not None:
@@ -300,6 +390,8 @@ def render(spec_path, out_dir, formats=("story", "feed")):
         for w in long_text_warnings(slides):
             print(w, file=sys.stderr)
         assert slides[0]["kind"] in ("hook", "photo-hook") and slides[-1]["kind"] == "cta", "Slide 1 must be a hook, last slide the CTA"
+        slides[0]["_slug"] = spec.get("slug", "")
+        print(f"hookStyle {hook_style(slides[0], spec.get('slug', ''))}", file=sys.stderr)
     out = pathlib.Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     paths = []
     with sync_playwright() as p:
