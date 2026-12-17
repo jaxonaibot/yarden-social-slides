@@ -18,7 +18,7 @@ urls.json  : {"urls": [...9:16 JPEG URLs...], "feedUrls": [...4:5 JPEG URLs...]}
              If "feedUrls" is missing, it looks for <dir>/feed/<file> next to each URL; if those are not all live,
              Instagram/Facebook fall back to "urls" and the result carries a warning.
 
-VIDEO POSTS (Mon/Wed/Fri Lemo films): urls.json is {"videoUrl": "<public .mp4 URL>"} (optional "thumbnailOffsetMs"; default none, Isaac wants no poster) and the spec
+VIDEO POSTS (Mon/Wed/Fri Lemo films): urls.json is {"videoUrl": "<public .mp4 URL>"} ("thumbnailOffsetMs": 250 when Stage A spliced the custom poster card into the first 0.5 s — Isaac 2026-12-16; omit only if no poster) and the spec
              has "format": "video", "hook" (on-screen/title line) and "captions". The script uploads the file to Buffer once
              (POST uploads.buffer.com/uploads/url, polls until the asset is ready) and attaches the same asset to all three
              channels: Instagram as a reel (shared to feed), Facebook as a reel (falls back to a plain video post if Buffer
@@ -249,7 +249,7 @@ def main(argv):
     return 0 if ok else 2
 
 def main_video(spec, url_doc, services, mode, due_at, draft, dry, token):
-    video_url = url_doc["videoUrl"]; thumb = url_doc.get("thumbnailOffsetMs")   # None = let each platform pick the frame (Isaac: no poster)
+    video_url = url_doc["videoUrl"]; thumb = url_doc.get("thumbnailOffsetMs")   # 250 = the custom poster card spliced in by add_poster.py; None = platforms pick a frame
     assert video_url.lower().endswith(".mp4"), "videoUrl must be a direct public .mp4 link"
     results = {}
     if dry:
