@@ -46,6 +46,7 @@ Every Sunday the one post is a single-image checklist for the coming Monday–Su
 ## Accuracy guardrails
 - No made-up statistics, testimonials, student quotes, or harvest results.
 - Seasonal advice must be correct for today's date in zone 10a / Alameda; flag region-dependence.
+- VIDEOS DO NOT ASSUME A REGION (Isaac, 2026-12-18): in Lemo films, never say "in our area", "in December" or name the Bay Area / Alameda / zone 10a in the narration or on-screen text. If a season is needed say "In wintertime …" (or spring/summer/fall). Location appears only on the end card / class line and in caption hashtags. Carousels and the Sunday to-do list keep their local, month-specific framing.
 - **Organic only, always.** Never recommend a pesticide, herbicide, fungicide or synthetic fertilizer — not by product, not by category ("a copper spray", "a systemic", "a weed killer"), not as a last resort. Pest, disease and weed answers are limited to: identification, hand-picking, water spray, barriers and netting, row cover, airflow and watering changes, pruning out, crop rotation, companion planting, beneficial insects, compost, mulch and healthy soil. If a problem has no organic fix worth giving, say that and move on. Before finishing a spec, list every pest/disease/weed line it contains and confirm each one passes this rule.
 - No fertilizer dosing; no product-specific recommendations of any kind.
 - No claims about foraging, medicinal uses, or edibility of wild/ornamental plants.
