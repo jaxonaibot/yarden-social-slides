@@ -4,21 +4,21 @@
 **Faceless:** no people, no hands, no faces, no stock footage. Draw a pot in cutaway (side view sliced open): soil, roots, water, air pockets, the drainage hole, rain above, a drill bit, a plain nursery pot sitting inside a decorative pot.
 **10-second frame (the cover):** at 10 s the cutaway pot must be fully drawn and legible, with the label "Roots breathe too" on screen — no wipe or half-drawn line at that moment.
 
-## Narration (read exactly; ~105 words)
+## Narration (read exactly; ~110 words)
 HOOK (0–3 s, on screen as the title):
 The most important part of a pot is the hole in the bottom.
 
 BEAT 1 (what's going on inside — cutaway):
-Roots don't just drink. They breathe. With no drainage hole, water pools at the bottom, the air pockets fill up, and the roots drown. That's the plant that goes yellow for no reason.
+Roots don't just drink. They breathe. With no drainage hole, water pools at the bottom and the roots drown. That's the plant that goes yellow for no reason.
 
 BEAT 2 (why now):
-In December, in our area, the rain does the watering. A pot with no way out fills up like a bucket. One hole changes everything: water runs through, and air comes back in behind it.
+In December, in our area, the rain does the watering. A pot with no way out fills up like a bucket. One hole, and water runs through, and air comes back in behind it.
 
 BEAT 3 (what to do):
-No hole? Drill one, from the inside out, slow and steady. Or keep the pretty pot as a sleeve, and grow in a plain pot with holes tucked inside it.
+No hole? Drill one, from the inside out, slow and steady. Or keep the pretty pot as a sleeve around a plain pot with holes.
 
 END CARD (hold at least 4 s; narration over it):
-Not sure what your own pots need this winter? Come to our free, in-person class in Alameda. Link in bio.
+Not sure what your pots need this winter? Come to our free, in-person class in Alameda. Link in bio.
 
 ## End card text (on screen, exactly)
 Free in-person gardening class
