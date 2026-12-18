@@ -24,6 +24,16 @@ VIDEO POSTS (Mon/Wed/Fri Lemo films): urls.json is {"videoUrl": "<public .mp4 UR
              channels: Instagram as a reel (shared to feed), Facebook as a reel (falls back to a plain video post if Buffer
              refuses the reel), TikTok as a video (title = hook). Same --draft / --due-at rules as carousels.
 
+STORIES (Isaac, 2026-12-18 "add Stories"): on video posts, --stories also creates an Instagram Story and a Facebook
+             Story from the same uploaded film (one video 3-60 s; Buffer publishes both automatically for a Professional
+             IG account / a FB Page; no text, links or music on an automatic Story). --stories-only skips the three feed
+             posts and makes just the Stories (used to add Stories to a film already drafted). --story-link <url> makes
+             the Instagram Story a "Notify Me" reminder post instead (schedulingType notification, link + text noted in
+             stickerFields): Buffer pings Isaac's phone at the due time and he finishes it in the Instagram app with the
+             link sticker. Used on class-invite Tuesdays only. Stories never go to TikTok and never from carousels.
+             Story results are keyed instagram_story / facebook_story; a Story failure is reported in "storyErrors" but
+             does not fail the run (exit 0) when the feed posts succeeded.
+
 Env: BUFFER_ACCESS_TOKEN (required unless --dry-run).
 Exit code 0 = every channel accepted; 2 = at least one channel failed (details in stdout JSON). Never retries.
 """
@@ -174,6 +184,55 @@ def finish_input(service, channel_id, text, hook, assets, mode, due_at, draft, v
         inp["metadata"] = {"tiktok": {"title": hook[:90]}}
     return inp
 
+STORY_SERVICES = ("instagram", "facebook")   # Stories: IG + FB only (no TikTok Stories, no carousel Stories) — Isaac 2026-12-18
+
+def build_story_input(service, channel_id, spec, asset_id, mode, due_at=None, draft=False, story_link=None):
+    """One Story from the already-uploaded film. Automatic Stories carry no text (Buffer refuses captions/links/music on
+    an automatic Story). With story_link (Instagram only) the Story becomes a notification ("Notify Me") post whose
+    reminder tells Isaac what link sticker and text to add in the Instagram app."""
+    assets = [{"video": {"id": asset_id}}]
+    inp = {"text": "", "channelId": channel_id, "schedulingType": "automatic", "mode": mode, "assets": assets}
+    if due_at:
+        inp["dueAt"] = due_at
+    if draft:
+        inp["saveToDraft"] = True
+    if service == "instagram":
+        meta = {"type": "story", "shouldShareToFeed": False}
+        if story_link:
+            hook = re.sub(r"<[^>]+>", "", spec.get("hook") or spec.get("title") or "Free gardening class")
+            inp["schedulingType"] = "notification"
+            inp["text"] = f"{hook} — add the link sticker: {story_link}"
+            meta["stickerFields"] = {"other": f"Link sticker → {story_link} (tap to sign up)", "text": hook[:80]}
+        inp["metadata"] = {"instagram": meta}
+    elif service == "facebook":
+        inp["metadata"] = {"facebook": {"type": "story"}}
+    else:
+        raise RuntimeError(f"no Stories for {service}")
+    return inp
+
+def create_stories(token, spec, asset_id, picked, mode, due_at, draft, story_link, results, dry=False):
+    """Create IG + FB Stories from asset_id. Fills results[<service>_story]; returns the list of failed story keys."""
+    failed = []
+    for s in STORY_SERVICES:
+        key = f"{s}_story"
+        if dry:
+            results[key] = {"dryRun": True, "input": build_story_input(s, "<channel>", spec, "<asset-id>", mode, due_at, draft, story_link if s == "instagram" else None)}
+            continue
+        c = picked.get(s)
+        if not c:
+            results[key] = {"ok": False, "error": f"no unique {s} channel connected in Buffer"}; failed.append(key); continue
+        try:
+            res = gql(token, CREATE, {"input": build_story_input(s, c["id"], spec, asset_id, mode, due_at, draft, story_link if s == "instagram" else None)})["createPost"]
+            if res.get("post"):
+                results[key] = {"ok": True, "postId": res["post"]["id"], "dueAt": res["post"].get("dueAt"), "status": res["post"].get("status"), "channel": c["name"], "draft": draft, "assetId": asset_id, "type": "story",
+                                **({"notifyMe": True, "storyLink": story_link} if (s == "instagram" and story_link) else {})}
+            else:
+                results[key] = {"ok": False, "error": res.get("message", "unknown MutationError"), "channel": c["name"]}; failed.append(key)
+        except Exception as e:
+            results[key] = {"ok": False, "error": str(e), "channel": c["name"]}; failed.append(key)
+        time.sleep(1)
+    return failed
+
 def main(argv):
     dry = "--dry-run" in argv
     mode = "shareNow"
@@ -189,6 +248,9 @@ def main(argv):
             print(json.dumps({"ok": False, "error": "--due-at must be ISO 8601 UTC like 2026-12-15T20:00:00.000Z"})); return 2
         mode = "customScheduled"
     draft = "--draft" in argv
+    stories = "--stories" in argv or "--stories-only" in argv
+    stories_only = "--stories-only" in argv
+    story_link = argv[argv.index("--story-link") + 1] if "--story-link" in argv else None
     token = os.environ.get("BUFFER_ACCESS_TOKEN")
     if "--delete" in argv:   # python3 publish_buffer.py --delete <postId> [<postId> ...]   (cleanup of test drafts)
         if not token:
@@ -206,12 +268,14 @@ def main(argv):
             print(json.dumps({"ok": False, "error": "BUFFER_ACCESS_TOKEN not set"})); return 2
         ch = channels(token)
         print(json.dumps({"ok": True, "channels": ch, "picked": {k: (v or {}).get("id") for k, v in pick_channels(ch).items()}}, indent=2)); return 0
-    skip = {mode, due_at} | ({argv[argv.index("--only") + 1]} if only is not None else set())
+    skip = {mode, due_at, story_link} | ({argv[argv.index("--only") + 1]} if only is not None else set())
     args = [a for a in argv if not a.startswith("--") and a not in skip]
     services = [s for s in SERVICES if only is None or s in only]
     spec = json.load(open(args[0])); url_doc = json.load(open(args[1]))
     if spec.get("format") == "video" or url_doc.get("videoUrl"):
-        return main_video(spec, url_doc, services, mode, due_at, draft, dry, token)
+        return main_video(spec, url_doc, services, mode, due_at, draft, dry, token, stories=stories, stories_only=stories_only, story_link=story_link)
+    if stories:
+        print(json.dumps({"ok": False, "error": "Stories are made from films only, never from carousels or the to-do image (Isaac 2026-12-18)"})); return 2
     urls = url_doc["urls"]; feed_urls = url_doc.get("feedUrls")
     if spec.get("format") == "todo":
         assert len(urls) == 1, "a weekly to-do post is exactly one image"
@@ -248,13 +312,17 @@ def main(argv):
     print(json.dumps({"ok": ok, "warning": warning, "results": results}, indent=2))
     return 0 if ok else 2
 
-def main_video(spec, url_doc, services, mode, due_at, draft, dry, token):
+def main_video(spec, url_doc, services, mode, due_at, draft, dry, token, stories=False, stories_only=False, story_link=None):
     video_url = url_doc["videoUrl"]; thumb = url_doc.get("thumbnailOffsetMs")   # 10000 = cover is the frame 10 s in (Isaac 2026-12-17, no poster image); None = platforms pick a frame
     assert video_url.lower().endswith(".mp4"), "videoUrl must be a direct public .mp4 link"
     results = {}
+    if stories_only:
+        services = []
     if dry:
         for s in services:
             results[s] = {"dryRun": True, "input": build_video_input(s, "<channel>", spec, "<asset-id>", thumb, mode, due_at, draft)}
+        if stories:
+            create_stories(None, spec, None, {}, mode, due_at, draft, story_link, results, dry=True)
         print(json.dumps({"ok": True, "dryRun": True, "videoUrl": video_url, "results": results}, indent=2)); return 0
     if not token:
         print(json.dumps({"ok": False, "error": "BUFFER_ACCESS_TOKEN not set"})); return 2
@@ -286,7 +354,15 @@ def main_video(spec, url_doc, services, mode, due_at, draft, dry, token):
         else:
             ok = False
         time.sleep(1)
-    print(json.dumps({"ok": ok, "assetId": asset_id, "results": results}, indent=2))
+    story_errors = create_stories(token, spec, asset_id, picked, mode, due_at, draft, story_link, results) if stories else []
+    out = {"ok": ok, "assetId": asset_id, "results": results}
+    if stories:
+        out["storiesOk"] = not story_errors
+        if story_errors:
+            out["storyErrors"] = story_errors
+    if stories_only and story_errors:
+        ok = False
+    print(json.dumps(out, indent=2))
     return 0 if ok else 2
 
 if __name__ == "__main__":
