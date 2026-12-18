@@ -24,14 +24,14 @@ VIDEO POSTS (Mon/Wed/Fri Lemo films): urls.json is {"videoUrl": "<public .mp4 UR
              channels: Instagram as a reel (shared to feed), Facebook as a reel (falls back to a plain video post if Buffer
              refuses the reel), TikTok as a video (title = hook). Same --draft / --due-at rules as carousels.
 
-STORIES (Isaac, 2026-12-18 "add Stories"): on video posts, --stories also creates an Instagram Story and a Facebook
-             Story from the same uploaded film (one video 3-60 s; Buffer publishes both automatically for a Professional
-             IG account / a FB Page; no text, links or music on an automatic Story). --stories-only skips the three feed
+STORIES (Isaac, 2026-12-18 "add Stories"; same day: Instagram only, no Facebook Story): on video posts, --stories also
+             creates an Instagram Story from the same uploaded film (one video 3-60 s; Buffer publishes it automatically
+             for a Professional IG account; no text, links or music on an automatic Story). --stories-only skips the three feed
              posts and makes just the Stories (used to add Stories to a film already drafted). --story-link <url> makes
              the Instagram Story a "Notify Me" reminder post instead (schedulingType notification, link + text noted in
              stickerFields): Buffer pings Isaac's phone at the due time and he finishes it in the Instagram app with the
              link sticker. Used on class-invite Tuesdays only. Stories never go to TikTok and never from carousels.
-             Story results are keyed instagram_story / facebook_story; a Story failure is reported in "storyErrors" but
+             Story result is keyed instagram_story; a Story failure is reported in "storyErrors" but
              does not fail the run (exit 0) when the feed posts succeeded.
 
 Env: BUFFER_ACCESS_TOKEN (required unless --dry-run).
@@ -184,7 +184,7 @@ def finish_input(service, channel_id, text, hook, assets, mode, due_at, draft, v
         inp["metadata"] = {"tiktok": {"title": hook[:90]}}
     return inp
 
-STORY_SERVICES = ("instagram", "facebook")   # Stories: IG + FB only (no TikTok Stories, no carousel Stories) — Isaac 2026-12-18
+STORY_SERVICES = ("instagram",)   # Stories: Instagram ONLY. Isaac 2026-12-18 2:15 PM PT: "doesn't do a Facebook story, only Instagram" (no FB/TikTok Stories, none from carousels)
 
 def build_story_input(service, channel_id, spec, asset_id, mode, due_at=None, draft=False, story_link=None):
     """One Story from the already-uploaded film. Automatic Stories carry no text (Buffer refuses captions/links/music on
@@ -211,7 +211,7 @@ def build_story_input(service, channel_id, spec, asset_id, mode, due_at=None, dr
     return inp
 
 def create_stories(token, spec, asset_id, picked, mode, due_at, draft, story_link, results, dry=False):
-    """Create IG + FB Stories from asset_id. Fills results[<service>_story]; returns the list of failed story keys."""
+    """Create the Instagram Story from asset_id (STORY_SERVICES). Fills results[<service>_story]; returns the list of failed story keys."""
     failed = []
     for s in STORY_SERVICES:
         key = f"{s}_story"
