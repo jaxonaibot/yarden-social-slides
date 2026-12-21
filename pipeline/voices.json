@@ -1,0 +1,15 @@
+{
+  "_note": "Narrator voices for the Mon/Wed/Fri Lemo films (Isaac, 2026-12-21: rotate voices, male and female, to test which drive results). Kokoro voice ids; grades from hexgrad/Kokoro-82M VOICES.md. Rotation: never reuse a voice until every voice in this list has been used once (read `narratorVoice` in the posts log), then start over; alternate gender where the rotation allows. Log narratorVoice + narratorGender + narratorAccent on each post. The class-invite film keeps af_heart at 0.98 (Isaac approved that voice on 2026-12-17) and is NOT part of this rotation.",
+  "speed": 1.0,
+  "voices": [
+    {"id": "af_heart",   "gender": "female", "accent": "American", "grade": "A",  "note": "warm, clear"},
+    {"id": "af_bella",   "gender": "female", "accent": "American", "grade": "A-", "note": "the original film voice (used 12/16, 12/18, 12/21)"},
+    {"id": "af_nicole",  "gender": "female", "accent": "American", "grade": "B-", "note": "softer, close-mic feel"},
+    {"id": "bf_emma",    "gender": "female", "accent": "British",  "grade": "B-", "note": ""},
+    {"id": "am_fenrir",  "gender": "male",   "accent": "American", "grade": "C+", "note": "deeper"},
+    {"id": "am_michael", "gender": "male",   "accent": "American", "grade": "C+", "note": "even, plain"},
+    {"id": "am_puck",    "gender": "male",   "accent": "American", "grade": "C+", "note": "lighter, friendly"},
+    {"id": "bm_george",  "gender": "male",   "accent": "British",  "grade": "C",  "note": ""},
+    {"id": "bm_fable",   "gender": "male",   "accent": "British",  "grade": "C",  "note": ""}
+  ]
+}
