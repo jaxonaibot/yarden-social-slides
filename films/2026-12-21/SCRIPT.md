@@ -1,6 +1,6 @@
-# Yarden film — Monday 2026-12-21
+# Yarden film — Monday 2026-12-21 (v2: narrator am_fenrir)
 **Title:** Your old seed packets aren't dead
-**Style:** Archive Light Table (`archive-lighttable`) · **Format:** 1080×1920 vertical · **Length:** 35–45 s total · **Narrator:** af_bella (Kokoro), warm and plain · **Subtitles:** burned in · **Music:** light, under the voice · **SOUND RULE:** narrator and music are the only sounds — no paper, pen, drawer or shuffling sounds, no whooshes or clicks, every SFX layer off
+**Style:** Archive Light Table (`archive-lighttable`) · **Format:** 1080×1920 vertical · **Length:** 35–45 s total · **Narrator:** am_fenrir (Kokoro male, American; speed 1.0) — v2, re-recorded 2026-12-21 under the voice rotation (v1 was af_bella) · **Subtitles:** burned in · **Music:** light, under the voice · **SOUND RULE:** narrator and music are the only sounds — no paper, pen, drawer or shuffling sounds, no whooshes or clicks, every SFX layer off
 **Faceless:** no people, no hands, no faces, no stock footage. Show seed packets laid out on a light table like archive documents, a damp paper towel with ten seeds, a zip bag, a tiny sprout count, a "fades fast" stamp on onion/leek/parsnip packets.
 **10-second frame (the cover):** at 10 s the screen must show a packet spread fully lit with the label "Most seeds last 2–5 years" legible — no wipe or half-revealed frame at that moment.
 **NO-REGION RULE (Isaac 2026-12-18):** no month names, no "our area", no Alameda / Bay Area / zone 10a in narration or on-screen text except the end card and its spoken class line. Season words only ("wintertime").
