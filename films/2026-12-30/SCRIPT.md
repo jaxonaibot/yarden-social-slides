@@ -5,21 +5,21 @@
 **10-second frame (the cover):** at 10 s the screen must show the finished drawing of the radish row with the words "Ready in about 4 weeks" legible — no half-drawn frame at that moment.
 **NO-REGION RULE (Isaac 2026-12-18):** no month names as the viewer's season, no "our area", no Alameda / Bay Area / zone 10a in narration or on-screen text EXCEPT the end card and its spoken class line. Season words only ("wintertime"). The class date ("Saturday, January 16") is allowed on the end card and in the class line only.
 
-## Narration (read exactly; ~105 words)
+## Narration (read exactly; ~108 words)
 HOOK (0–3 s, on screen as the title):
 Want a harvest in about a month? In wintertime, the fastest thing you can sow is a radish.
 
 BEAT 1 (why radishes):
-Where the ground doesn't freeze, radishes grow right through the cold months. They sprout in days and are ready in roughly four weeks.
+Where the ground doesn't freeze, radishes grow through the cold months, and they're ready in roughly four weeks.
 
 BEAT 2 (how to sow):
-Sow them half an inch deep, a finger-width apart, in a sunny pot or bed. Thin to a thumb-width once they're up. Keep the soil evenly moist. Dry spells are what make radishes split or turn hot.
+Sow them half an inch deep, a finger-width apart, in a sunny pot or bed. Keep the soil evenly moist. Dry spells are what make radishes split or turn hot.
 
 BEAT 3 (little and often):
-Don't sow the whole packet. A short row every two weeks keeps them coming. And eat the leaves too. They're good.
+Don't sow the whole packet. A short row every two weeks keeps them coming. And eat the leaves too.
 
 END CARD (hold at least 4 s; narration over it):
-Want a full winter planting plan for your own space? Come to our free, in-person class at Makerfarm in Alameda, Saturday, January sixteenth. Link in bio.
+Want a winter planting plan for your space? Come to our free, in-person class in Alameda, Saturday, January sixteenth. Link in bio.
 
 ## End card text (on screen, exactly)
 Free in-person gardening class
